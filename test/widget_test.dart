@@ -1,6 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:finanace_tracker/core/config/env.dart';
 import 'package:finanace_tracker/core/config/flavor.dart';
 import 'package:finanace_tracker/core/di/injection.dart';
@@ -8,9 +5,12 @@ import 'package:finanace_tracker/core/localization/locale_cubit.dart';
 import 'package:finanace_tracker/core/theme/theme_cubit.dart';
 import 'package:finanace_tracker/core/widgets/buttons/app_button.dart';
 import 'package:finanace_tracker/core/widgets/demo/showcase_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MockHydratedStorage extends Mock implements Storage;
 

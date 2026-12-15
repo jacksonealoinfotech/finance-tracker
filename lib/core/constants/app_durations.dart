@@ -13,7 +13,6 @@ abstract final class AppDurations {
   // Security & Sessions
   static const Duration tokenExpirySafetyWindow = Duration(seconds: 60);
   static const Duration sessionIdleTimeout = Duration(minutes: 15);
-  static const Duration backgroundAutoLockTimeout = Duration(minutes: 5);
 
   // Network
   static const Duration connectTimeout = Duration(seconds: 15);

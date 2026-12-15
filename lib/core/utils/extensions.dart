@@ -26,7 +26,9 @@ extension DateTimeExtensions on DateTime {
   /// Whether this date is yesterday.
   bool get isYesterday {
     final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    return year == yesterday.year && month == yesterday.month && day == yesterday.day;
+    return year == yesterday.year &&
+        month == yesterday.month &&
+        day == yesterday.day;
   }
 }
 
@@ -45,7 +47,8 @@ extension WidgetExtensions on Widget {
   Widget visible(bool condition) => condition ? this : const SizedBox.shrink();
 
   /// Wraps widget in a padding.
-  Widget withPadding(EdgeInsets padding) => Padding(padding: padding, child: this);
+  Widget withPadding(EdgeInsets padding) =>
+      Padding(padding: padding, child: this);
 
   /// Centers widget.
   Widget centered() => Center(child: this);

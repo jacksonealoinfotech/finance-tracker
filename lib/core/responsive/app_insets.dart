@@ -1,5 +1,5 @@
-import 'package:flutter/widgets.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
+import 'package:flutter/widgets.dart';
 
 /// Standardized [EdgeInsets] padding presets.
 abstract final class AppInsets {

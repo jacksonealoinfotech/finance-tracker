@@ -1,5 +1,5 @@
-import 'package:flutter/widgets.dart';
 import 'package:finanace_tracker/core/constants/app_durations.dart';
+import 'package:flutter/widgets.dart';
 
 /// Animated expand/collapse container wrapping dynamic children.
 class ExpandableSection extends StatelessWidget {

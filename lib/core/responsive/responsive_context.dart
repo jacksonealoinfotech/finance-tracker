@@ -1,5 +1,5 @@
-import 'package:flutter/widgets.dart';
 import 'package:finanace_tracker/core/responsive/breakpoints.dart';
+import 'package:flutter/widgets.dart';
 
 /// Performance-optimized responsive helpers on [BuildContext] using targeted
 /// `MediaQuery.sizeOf`, `paddingOf`, and `viewInsetsOf` to eliminate unnecessary rebuilds.

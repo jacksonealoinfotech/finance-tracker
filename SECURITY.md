@@ -24,7 +24,10 @@ This document outlines the security architecture, threat model, data storage pol
 | **OAuth Access Token** | RAM (Memory Only) | Never persisted to disk; garbage collected on session end | Yes (Immediate) |
 | **OAuth Refresh Token** | iOS Keychain / Android Keystore | Hardware-backed AES-256 / RSA Keystore (`first_unlock_this_device`) | Yes (`SecurityService.wipeAll`) |
 | **Database Encryption Key** | iOS Keychain / Android Keystore | Hardware-backed SecureStorage (256-bit CSPRNG key) | Yes |
-| **Domain Entities & Caches** | SQLite via sqflite | App-private database file (SQLCipher encryption ready) | Yes |
+| **Domain Entities & Caches** | SQLite via sqflite | App-private database file (not encrypted) | Only by a user-confirmed wipe |
+| **App Lock PIN** | iOS Keychain / Android Keystore | Only a salted PBKDF2-HMAC-SHA256 hash; never synced or backed up | Yes |
+| **App Lock & Privacy Settings** | SQLite (`app_settings`) | Not secret: lock on/off, delay, wrong PIN count, privacy switches. Never in backup files | Only by a user-confirmed wipe |
+| **Backup Files** | Where the user saves them | **Not encrypted**. The copy for undoing a restore (`before_restore.db`) stays in the app-private folder | Undo copy: yes. Saved files: no |
 | **UI Preferences (Theme/Locale)** | `SharedPreferences` | Unencrypted OS preferences (Non-sensitive display settings) | No (Preserved) |
 
 ---
@@ -33,14 +36,14 @@ This document outlines the security architecture, threat model, data storage pol
 
 | MASVS Domain | Requirement | Template Implementation Status | Details |
 | :--- | :--- | :---: | :--- |
-| **MASVS-STORAGE-1** | System credential storage | **PASSED** | Hardware-backed Keystore/Keychain via `SecureTokenStorage` |
+| **MASVS-STORAGE-1** | System credential storage | **NOT ENABLED** | `SecureTokenStorage` still keeps tokens in memory only, because the app has no backend. Only the app lock PIN uses `flutter_secure_storage` |
 | **MASVS-STORAGE-2** | Memory credential policy | **PASSED** | Access token is strictly held in RAM; never written to storage |
 | **MASVS-NETWORK-1** | Secure channels (TLS) | **PASSED** | Cleartext traffic disabled; HTTPS required by `SecurityInterceptor` |
 | **MASVS-NETWORK-2** | Certificate verification | **PASSED** | Dual SPKI SHA-256 certificate pinning adapter; bad certs rejected |
-| **MASVS-RESILIENCE-1** | Root / Jailbreak check | **PASSED** | `DeviceIntegrityService` with policy matrix per flavor |
-| **MASVS-AUTH-1** | Biometric & PIN lock | **PASSED** | `AppLockService` with background auto-lock and re-auth guard |
+| **MASVS-RESILIENCE-1** | Root / Jailbreak check | **NOT ENABLED** | `DeviceIntegrityService` is a stub; no root/jailbreak detection is connected |
+| **MASVS-AUTH-1** | Biometric & PIN lock | **ENABLED (opt-in)** | 4-digit PIN with growing waits after 5 wrong tries, and fingerprint/face through `local_auth`. The lock covers the app; it does not encrypt the database |
 | **MASVS-PRIVACY-1** | Redacting diagnostic logs | **PASSED** | `RedactingLogger` masks Bearer tokens, emails, cards, passwords |
-| **MASVS-PRIVACY-2** | Screen recording protection | **PASSED** | `SecureScreen` blurs on app-switcher; clipboard auto-clear utility |
+| **MASVS-PRIVACY-2** | Hidden app preview | **ENABLED** | `SecureScreen` blurs in the background. Android 13+ hides the recent-apps preview; Android 12 and older use `FLAG_SECURE`. Screen recording is not blocked on iOS or Android 13+ |
 
 ---
 
@@ -61,7 +64,7 @@ To prevent app downtime during TLS certificate renewal:
 
 When a token leak or tampering incident is reported:
 1. **Trigger Global Revocation**: Server invalidates all active refresh tokens for the compromised user or version.
-2. **Client Emergency Wipe**: In-app tampering detection or refresh rejection triggers `SecurityService.wipeAll()`:
+2. **Client Wipe**: Refresh rejection only clears tokens. `SecurityService.wipeAll()` runs only after the user confirms, because it deletes their finance data:
    - Purges in-memory state.
    - Clears iOS Keychain and Android Keystore.
    - Deletes local SQLite databases and caches.

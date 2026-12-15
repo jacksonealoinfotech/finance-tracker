@@ -18,8 +18,12 @@ abstract final class AppRadius {
   static const BorderRadius borderLg = BorderRadius.all(Radius.circular(lg));
   static const BorderRadius borderXl = BorderRadius.all(Radius.circular(xl));
   static const BorderRadius borderXxl = BorderRadius.all(Radius.circular(xxl));
-  static const BorderRadius borderFull = BorderRadius.all(Radius.circular(full));
+  static const BorderRadius borderFull = BorderRadius.all(
+    Radius.circular(full),
+  );
 
   // Top Rounded Presets (Bottom Sheets)
-  static const BorderRadius topSheet = BorderRadius.vertical(top: Radius.circular(xl));
+  static const BorderRadius topSheet = BorderRadius.vertical(
+    top: Radius.circular(xl),
+  );
 }

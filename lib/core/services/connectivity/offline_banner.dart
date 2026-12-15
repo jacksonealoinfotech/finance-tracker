@@ -1,6 +1,6 @@
+import 'package:finanace_tracker/core/services/connectivity/connectivity_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:finanace_tracker/core/services/connectivity/connectivity_cubit.dart';
 
 /// Animated offline banner sliding into view at the top of the screen when device loses internet.
 class OfflineBanner extends StatelessWidget {

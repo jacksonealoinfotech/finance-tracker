@@ -51,7 +51,7 @@ lib/
  │   ├─ error/                   (Sealed AppException & Failure, ErrorMapper, global handler)
  │   ├─ result/                  (Sealed Result<T>: Success/Failure, safeCall boundary)
  │   ├─ network/                 (DioClient, typed methods, interceptors, Isolate JSON parsing)
- │   ├─ database/                (sqflite SQLite, DAOs pattern, migrations, typed entities)
+ │   ├─ database/                (sqflite connection, schema, migrations, seed data + README.md)
  │   ├─ router/                  (Typed GoRouter, auth guards, page transitions, observers)
  │   ├─ theme/                   (Material 3 ColorScheme, AppTheme, ThemeExtensions, ThemeCubit)
  │   ├─ responsive/              (Window size classes, AdaptiveLayout, AppSpacing, Gap, insets)
@@ -128,10 +128,7 @@ All optional integrations appear commented in `pubspec.yaml` with zero compile-t
 | Feature | Packages to Uncomment in `pubspec.yaml` | Implementation Files |
 | :--- | :--- | :--- |
 | **Firebase Cloud Messaging** | `firebase_core`, `firebase_messaging` | `lib/core/notifications/firebase_messaging_service.dart` |
-| **Local Notifications** | `flutter_local_notifications`, `timezone` | `lib/core/notifications/local_notification_service.dart` |
-| **Hardware Secure Storage** | `flutter_secure_storage` | `lib/core/security/secure_token_storage.dart` |
 | **Image Caching** | `cached_network_image` | `lib/core/widgets/display/app_network_image.dart` |
-| **Biometric Authentication** | `local_auth` | `lib/core/security/app_lock_service.dart` |
 | **Remote Config** | `firebase_remote_config` | `lib/core/config/remote_config_hook.dart` |
 | **Crashlytics / Sentry** | `firebase_crashlytics` / `sentry_flutter` | `lib/core/error/global_error_handler.dart` |
 | **Lottie / Rive** | `lottie`, `rive` | `lib/core/widgets/animations/optional_animation_wrappers.dart` |

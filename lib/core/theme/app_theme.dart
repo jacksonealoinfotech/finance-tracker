@@ -1,8 +1,8 @@
+import 'package:finanace_tracker/core/theme/color_scheme_builder.dart';
+import 'package:finanace_tracker/core/theme/theme_extensions.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:finanace_tracker/core/theme/color_scheme_builder.dart';
-import 'package:finanace_tracker/core/theme/theme_extensions.dart';
 
 // import 'package:google_fonts/google_fonts.dart';
 
@@ -186,6 +186,14 @@ abstract final class AppTheme {
         backgroundColor: colorScheme.surfaceContainer,
         indicatorColor: colorScheme.secondaryContainer,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        // Compact labels, so that five tabs fit on a narrow phone.
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            color: colorScheme.onSurface,
+          ),
+        ),
       ),
 
       // Navigation Rail & Drawer

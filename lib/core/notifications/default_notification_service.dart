@@ -41,9 +41,37 @@ class DefaultNotificationService implements NotificationService {
     required String title,
     required String body,
     String? payload,
+    NotificationChannel channel = NotificationChannel.general,
   }) {
-    return _local.show(id: id, title: title, body: body, payload: payload);
+    return _local.show(
+      id: id,
+      title: title,
+      body: body,
+      payload: payload,
+      channel: channel,
+    );
   }
+
+  @override
+  Future<void> scheduleNotification({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+    String? payload,
+  }) => _local.schedule(
+    id: id,
+    title: title,
+    body: body,
+    at: at,
+    payload: payload,
+  );
+
+  @override
+  Future<Set<int>> getScheduledIds() => _local.pendingIds();
+
+  @override
+  Stream<String> get openedPayloads => _local.openedPayloads;
 
   @override
   Future<void> cancelNotification(int id) => _local.cancel(id);

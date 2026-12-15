@@ -37,10 +37,7 @@ class AppScaffold extends StatelessWidget {
 
     // Pull-to-refresh
     if (onRefresh != null) {
-      content = RefreshIndicator(
-        onRefresh: onRefresh!,
-        child: content,
-      );
+      content = RefreshIndicator(onRefresh: onRefresh!, child: content);
     }
 
     // Safe Area
@@ -63,14 +60,9 @@ class AppScaffold extends StatelessWidget {
         children: [
           content,
           const Positioned.fill(
-            child: ModalBarrier(
-              dismissible: false,
-              color: Colors.black26,
-            ),
+            child: ModalBarrier(dismissible: false, color: Colors.black26),
           ),
-          const Center(
-            child: CircularProgressIndicator(),
-          ),
+          const Center(child: CircularProgressIndicator()),
         ],
       );
     }

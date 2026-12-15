@@ -1,8 +1,6 @@
+import 'package:finanace_tracker/features/backup/domain/backup_repository.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
-import 'package:injectable/injectable.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:talker/talker.dart';
 import 'package:finanace_tracker/core/config/env.dart';
 import 'package:finanace_tracker/core/config/remote_config_hook.dart';
 import 'package:finanace_tracker/core/database/app_database.dart';
@@ -15,7 +13,7 @@ import 'package:finanace_tracker/core/notifications/default_notification_service
 import 'package:finanace_tracker/core/notifications/firebase_messaging_service.dart';
 import 'package:finanace_tracker/core/notifications/local_notification_service.dart';
 import 'package:finanace_tracker/core/notifications/notification_service.dart';
-import 'package:finanace_tracker/core/security/app_lock_service.dart';
+import 'package:finanace_tracker/core/security/device_auth_service.dart';
 import 'package:finanace_tracker/core/security/certificate_pinning_adapter.dart';
 import 'package:finanace_tracker/core/security/device_integrity_service.dart';
 import 'package:finanace_tracker/core/security/redacting_logger.dart';
@@ -28,6 +26,9 @@ import 'package:finanace_tracker/core/security/token_storage.dart';
 import 'package:finanace_tracker/core/services/analytics/analytics_service.dart';
 import 'package:finanace_tracker/core/services/crash/crash_reporting_service.dart';
 import 'package:finanace_tracker/core/services/permissions/permission_service.dart';
+import 'package:injectable/injectable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:talker/talker.dart';
 
 @module
 abstract class NetworkModule {
@@ -56,10 +57,14 @@ abstract class NetworkModule {
     TokenManager tokenManager,
     SecureStorageService secureStorageService,
     AppDatabase appDatabase,
+    BackupRepository backups,
   ) => SecurityService(
     tokenManager: tokenManager,
     secureStorageService: secureStorageService,
-    onDatabaseWipe: () => appDatabase.wipeAllData(),
+    onDatabaseWipe: () async {
+      await appDatabase.wipeAllData();
+      await backups.deleteUndoCopy();
+    },
   );
 
   @lazySingleton
@@ -67,7 +72,7 @@ abstract class NetworkModule {
       DefaultDeviceIntegrityService();
 
   @lazySingleton
-  AppLockService get appLockService => DefaultAppLockService();
+  DeviceAuthService get deviceAuthService => DefaultDeviceAuthService();
 
   @lazySingleton
   RemoteConfigHook get remoteConfigHook => DefaultRemoteConfigService();
@@ -95,7 +100,6 @@ abstract class NetworkModule {
     Connectivity connectivity,
     RedactingLogger logger,
     TokenManager tokenManager,
-    SecurityService securityService,
   ) {
     // 1. Build Certificate Pinning Adapter (enforcing SPKI hashes in staging/prod)
     final pinningAdapter = createCertificatePinningAdapter(
@@ -111,7 +115,9 @@ abstract class NetworkModule {
       AuthInterceptor(
         tokenManager: tokenManager,
         dio: rawDio,
-        onForceLogout: () => securityService.wipeAll(),
+        // Only end the session. A rejected token must never delete the
+        // user's local finance data.
+        onForceLogout: tokenManager.clearTokens,
       ),
       LoggingInterceptor(logger: logger),
       RetryInterceptor(dio: rawDio),

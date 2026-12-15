@@ -1,13 +1,11 @@
 import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-// TODO: Uncomment when native screen security package (e.g., `screen_protector`) is added:
-// import 'package:screen_protector/screen_protector.dart';
-
-/// Wraps sensitive views (e.g. Card details, Seed phrases, Authentication screens)
-/// to prevent shoulder-surfing and recents task switcher leakage:
-/// - Blurs content when app transitions to inactive or background state (iOS App Switcher).
-/// - Provides hooks for Android `FLAG_SECURE` window flags.
+/// Keeps [child] out of the list of recent apps: blurs it when the app goes to
+/// the background, and tells Android to show no preview.
 class SecureScreen extends StatefulWidget {
   const SecureScreen({
     required this.child,
@@ -26,6 +24,8 @@ class SecureScreen extends StatefulWidget {
 
 class _SecureScreenState extends State<SecureScreen>
     with WidgetsBindingObserver {
+  static const _channel = MethodChannel('finance_tracker/screen_privacy');
+
   bool _isBackgrounded = false;
 
   @override
@@ -33,26 +33,43 @@ class _SecureScreenState extends State<SecureScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    // TODO: Uncomment for native FLAG_SECURE on Android:
-    // ScreenProtector.protectDataLeakageOn();
+    _updateAndroidPreview();
+  }
+
+  @override
+  void didUpdateWidget(SecureScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.enableBlurOnBackground != widget.enableBlurOnBackground) {
+      _updateAndroidPreview();
+    }
+  }
+
+  /// Android takes its preview without waiting for the blur. See MainActivity.
+  Future<void> _updateAndroidPreview() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _channel.invokeMethod<void>(
+        'hidePreview',
+        widget.enableBlurOnBackground,
+      );
+    } on MissingPluginException {
+      // In tests there is no Android activity.
+    }
   }
 
   @override
   void dispose() {
-    // TODO: Uncomment to release native screen protection:
-    // ScreenProtector.protectDataLeakageOff();
-
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!widget.enableBlurOnBackground) return;
-
-    final shouldBlur = state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden;
+    final shouldBlur =
+        widget.enableBlurOnBackground &&
+        (state == AppLifecycleState.inactive ||
+            state == AppLifecycleState.paused ||
+            state == AppLifecycleState.hidden);
 
     if (shouldBlur != _isBackgrounded) {
       setState(() {
@@ -75,12 +92,10 @@ class _SecureScreenState extends State<SecureScreen>
                 sigmaY: widget.blurSigma,
               ),
               child: ColoredBox(
-                color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
+                color: Theme.of(context).colorScheme.surface
+                    .withValues(alpha: 0.8),
                 child: const Center(
-                  child: Icon(
-                    Icons.lock_outline_rounded,
-                    size: 48,
-                  ),
+                  child: Icon(Icons.lock_outline_rounded, size: 48),
                 ),
               ),
             ),

@@ -23,8 +23,8 @@ final class SecurityService {
   /// - Local encrypted SQLite database
   /// - In-memory caches and active sessions
   ///
-  /// Invoked on: user logout, account deletion, refresh token rejection/tampering,
-  /// or root/jailbreak detection block policy.
+  /// This deletes all finance data permanently. Call it only after the user
+  /// confirms, never automatically on logout or token rejection.
   Future<void> wipeAll() async {
     // 1. Wipe credentials
     await _tokenManager.clearTokens();

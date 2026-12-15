@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/theme/app_colors.dart';
+import 'package:flutter/material.dart';
 
 /// Semantic status colors (Success, Warning, Info, Destructive) theme extension.
 @immutable

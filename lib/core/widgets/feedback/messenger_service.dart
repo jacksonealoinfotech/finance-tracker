@@ -27,6 +27,8 @@ abstract final class MessengerService {
         content: Text(message),
         duration: duration,
         action: action,
+        // Otherwise a message with an action never goes away.
+        persist: false,
         backgroundColor: isError ? Colors.red.shade800 : null,
       ),
     );

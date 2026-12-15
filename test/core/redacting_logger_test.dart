@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:finanace_tracker/core/security/redacting_logger.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('RedactingLogger PII Sanitization Tests', () {

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/widgets/views/state_views.dart';
+import 'package:flutter/material.dart';
 
 /// Generic infinite-scroll paginated list view with:
 /// - Pull-to-refresh

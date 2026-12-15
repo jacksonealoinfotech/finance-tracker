@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/error/failure.dart';
 import 'package:finanace_tracker/core/result/result.dart';
 import 'package:finanace_tracker/core/widgets/views/state_views.dart';
+import 'package:flutter/material.dart';
 
 /// Generic widget rendering async states: initial, loading, empty, error, and success.
 class AsyncStateView<T> extends StatelessWidget {

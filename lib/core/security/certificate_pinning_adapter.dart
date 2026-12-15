@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
@@ -25,9 +26,10 @@ HttpClientAdapter createCertificatePinningAdapter({
     createHttpClient: () {
       final client = HttpClient();
       // CRITICAL SECURITY: Never silently accept invalid certificates
-      client.badCertificateCallback = (X509Certificate cert, String host, int port) {
-        return false;
-      };
+      client.badCertificateCallback =
+          (X509Certificate cert, String host, int port) {
+            return false;
+          };
       return client;
     },
     validateCertificate: (X509Certificate? cert, String host, int port) {

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/theme/theme_extensions.dart';
+import 'package:flutter/material.dart';
 
 /// Ergonomic theme access extensions on [BuildContext].
 extension ThemeContextExtension on BuildContext {

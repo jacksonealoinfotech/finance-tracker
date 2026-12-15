@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:finanace_tracker/core/error/app_exception.dart';
 import 'package:finanace_tracker/core/error/failure.dart';
+import 'package:sqflite/sqflite.dart' as sqflite;
 
 /// Centralized mapper transforming network exceptions ([DioException]), infrastructure
 /// exceptions ([AppException]), and arbitrary objects into domain-level [Failure]s.
@@ -168,6 +169,9 @@ abstract final class ErrorMapper {
     }
     if (error is AppException) {
       return fromAppException(error);
+    }
+    if (error is sqflite.DatabaseException) {
+      return DatabaseFailure(cause: error);
     }
     return UnknownFailure(
       message: 'An unexpected application error occurred.',

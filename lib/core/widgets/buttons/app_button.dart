@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/responsive/app_sizes.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
 import 'package:finanace_tracker/core/widgets/animations/tap_scale_feedback.dart';
+import 'package:flutter/material.dart';
 
 /// Supported button styling variants.
 enum ButtonVariant { primary, secondary, outlined, text, tonal, danger }
@@ -62,9 +62,13 @@ class AppButton extends StatelessWidget {
           icon!,
           const SizedBox(width: 8),
         ],
-        Text(
-          text,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+        // Flexible lets long or enlarged text wrap instead of overflowing.
+        Flexible(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+          ),
         ),
       ],
     );

@@ -1,6 +1,6 @@
-import 'package:flutter/widgets.dart';
 import 'package:finanace_tracker/core/constants/app_durations.dart';
 import 'package:finanace_tracker/core/widgets/animations/app_animate.dart';
+import 'package:flutter/widgets.dart';
 
 /// Applies incremental stagger delays to children in lists or grids.
 class StaggeredAnimation extends StatelessWidget {

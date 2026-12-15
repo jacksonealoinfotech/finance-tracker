@@ -1,5 +1,6 @@
 // TODO: Uncomment when `permission_handler` package is enabled in pubspec.yaml:
-// import 'package:permission_handler/permission_handler.dart';
+// import 'package:permission_handler/permission_handler.dart' hide openAppSettings;
+// import 'package:permission_handler/permission_handler.dart' as handler show openAppSettings;
 
 /// Contract for managing runtime OS permissions.
 abstract interface class PermissionService {
@@ -38,7 +39,7 @@ class DefaultPermissionService implements PermissionService {
   @override
   Future<bool> openAppSettings() async {
     // TODO: Uncomment when `permission_handler` is enabled:
-    // return openAppSettings();
+    // return handler.openAppSettings();
     return true;
   }
 }

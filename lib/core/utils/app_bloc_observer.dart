@@ -1,5 +1,5 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finanace_tracker/core/security/redacting_logger.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Global BlocObserver recording transitions, events, and errors through [RedactingLogger].
 class AppBlocObserver extends BlocObserver {

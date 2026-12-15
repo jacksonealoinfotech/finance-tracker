@@ -1,5 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:finanace_tracker/core/result/result.dart';
+import 'package:flutter/foundation.dart';
 
 /// Base contract for asynchronous single-execution Clean Architecture use cases.
 ///

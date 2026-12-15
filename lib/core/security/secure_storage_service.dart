@@ -1,9 +1,6 @@
-import 'dart:async';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-// TODO: Uncomment when `flutter_secure_storage` package is enabled in pubspec.yaml:
-// import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
-/// Contract for persistent hardware-backed key-value encryption.
+/// Small secrets, encrypted by the iOS Keychain or the Android Keystore.
 abstract interface class SecureStorageService {
   /// Reads a sensitive string by [key].
   Future<String?> read(String key);
@@ -23,55 +20,29 @@ abstract interface class SecureStorageService {
 
 /// Production implementation of [SecureStorageService].
 final class DefaultSecureStorageService implements SecureStorageService {
-  DefaultSecureStorageService();
-
-  final Map<String, String> _fallbackStore = <String, String>{};
-
-  // TODO: Uncomment when `flutter_secure_storage` is active:
-  // static const _androidOptions = AndroidOptions(encryptedSharedPreferences: true);
-  // static const _iosOptions = IOSOptions(
-  //   accessibility: KeychainAccessibility.first_unlock_this_device,
-  //   synchronizable: false,
-  // );
-  // final _storage = const FlutterSecureStorage(aOptions: _androidOptions, iOptions: _iosOptions);
+  static const _storage = FlutterSecureStorage(
+    // Fail instead of silently deleting what cannot be read: without its PIN,
+    // the app lock would have nothing to check.
+    aOptions: AndroidOptions(resetOnError: false),
+    // Never in iCloud or on another device.
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
+  );
 
   @override
-  Future<String?> read(String key) async {
-    // TODO: Uncomment when `flutter_secure_storage` is active:
-    // return _storage.read(key: key);
-
-    return _fallbackStore[key];
-  }
+  Future<String?> read(String key) => _storage.read(key: key);
 
   @override
-  Future<void> write(String key, String value) async {
-    // TODO: Uncomment when `flutter_secure_storage` is active:
-    // await _storage.write(key: key, value: value);
-
-    _fallbackStore[key] = value;
-  }
+  Future<void> write(String key, String value) =>
+      _storage.write(key: key, value: value);
 
   @override
-  Future<void> delete(String key) async {
-    // TODO: Uncomment when `flutter_secure_storage` is active:
-    // await _storage.delete(key: key);
-
-    _fallbackStore.remove(key);
-  }
+  Future<void> delete(String key) => _storage.delete(key: key);
 
   @override
-  Future<void> deleteAll() async {
-    // TODO: Uncomment when `flutter_secure_storage` is active:
-    // await _storage.deleteAll();
-
-    _fallbackStore.clear();
-  }
+  Future<void> deleteAll() => _storage.deleteAll();
 
   @override
-  Future<bool> containsKey(String key) async {
-    // TODO: Uncomment when `flutter_secure_storage` is active:
-    // return _storage.containsKey(key: key);
-
-    return _fallbackStore.containsKey(key);
-  }
+  Future<bool> containsKey(String key) => _storage.containsKey(key: key);
 }

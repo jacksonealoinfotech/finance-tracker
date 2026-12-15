@@ -20,7 +20,8 @@ class FirebaseMessagingService {
 
   Future<void> initialize({
     void Function(String? deepLink)? onMessageOpenedApp,
-    void Function(String title, String body, Map<String, dynamic> data)? onForegroundMessage,
+    void Function(String title, String body, Map<String, dynamic> data)?
+    onForegroundMessage,
   }) async {
     // TODO: Uncomment when `firebase_messaging` is active:
     // FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);

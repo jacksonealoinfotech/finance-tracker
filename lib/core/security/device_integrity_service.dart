@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:finanace_tracker/core/config/flavor.dart';
+import 'package:flutter/foundation.dart';
 
 /// Policy dictating response when device integrity compromise is detected.
 enum IntegrityPolicy {

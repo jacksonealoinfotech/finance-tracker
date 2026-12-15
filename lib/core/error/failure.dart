@@ -6,11 +6,7 @@ import 'package:flutter/foundation.dart';
 /// pattern matching (switch expressions). Does not contain low-level stack traces.
 @immutable
 sealed class Failure {
-  const Failure({
-    required this.message,
-    this.code,
-    this.cause,
-  });
+  const Failure({required this.message, this.code, this.cause});
 
   /// User-friendly, localizable message suitable for display in UI.
   final String message;
@@ -39,7 +35,8 @@ sealed class Failure {
 /// Device has no internet connection or network interface is down.
 final class NetworkFailure extends Failure {
   const NetworkFailure({
-    super.message = 'No internet connection detected. Please check your network.',
+    super.message =
+        'No internet connection detected. Please check your network.',
     super.code = 'NETWORK_ERROR',
     super.cause,
   });
@@ -96,7 +93,8 @@ final class ValidationFailure extends Failure {
 /// Remote backend or server failure (HTTP 5xx).
 final class ServerFailure extends Failure {
   const ServerFailure({
-    super.message = 'A server error occurred. Our engineers have been notified.',
+    super.message =
+        'A server error occurred. Our engineers have been notified.',
     super.code = 'SERVER_ERROR',
     this.statusCode = 500,
     super.cause,

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/constants/app_durations.dart';
+import 'package:flutter/material.dart';
 
 /// Search input with debounced query callback and clear button.
 class SearchField extends StatefulWidget {

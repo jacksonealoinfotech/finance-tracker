@@ -4,6 +4,7 @@ This directory hosts all business vertical features. Every feature follows a **F
 
 > **CRITICAL ARCHITECTURAL RULE:**
 > `core/` must **never** depend on `features/`. Features depend inward on `core/` and other shared contracts, never the reverse.
+> The only exceptions are `core/router` and the generated `core/di/injection.config.dart`, which connect the features together.
 
 ---
 
@@ -17,7 +18,7 @@ features/
      ├─ data/
      │   ├─ datasources/
      │   │   ├─ <feature>_remote_data_source.dart   (Dio API calls using safeCall)
-     │   │   └─ <feature>_local_data_source.dart    (sqflite DAO / cache calls)
+     │   │   └─ <feature>_local_data_source.dart    (All SQL; extends LocalDataSource)
      │   ├─ models/
      │   │   ├─ <entity>_dto.dart                   (Freezed / json_serializable DTOs)
      │   │   └─ <entity>_dto.freezed.dart

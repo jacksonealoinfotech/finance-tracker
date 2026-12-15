@@ -6,10 +6,7 @@ class LocaleCubit extends HydratedCubit<Locale> {
   LocaleCubit() : super(const Locale('en'));
 
   /// Supported locales list.
-  static const List<Locale> supportedLocales = [
-    Locale('en'),
-    Locale('es'),
-  ];
+  static const List<Locale> supportedLocales = [Locale('en'), Locale('es')];
 
   /// Changes active locale.
   void setLocale(Locale locale) => emit(locale);

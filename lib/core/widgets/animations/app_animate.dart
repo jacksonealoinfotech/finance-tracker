@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:flutter/widgets.dart';
 import 'package:finanace_tracker/core/constants/app_durations.dart';
+import 'package:flutter/widgets.dart';
 
 /// Supported atomic animation types.
 enum AnimationType {

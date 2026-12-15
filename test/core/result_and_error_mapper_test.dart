@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:finanace_tracker/core/error/app_exception.dart';
 import 'package:finanace_tracker/core/error/error_mapper.dart';
 import 'package:finanace_tracker/core/error/failure.dart';
 import 'package:finanace_tracker/core/result/result.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Result<T> Sealed Hierarchy Tests', () {

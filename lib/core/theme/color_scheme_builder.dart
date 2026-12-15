@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/theme/app_colors.dart';
+import 'package:flutter/material.dart';
 
 /// Builds complete, balanced Material 3 [ColorScheme] instances for light and dark themes.
 abstract final class ColorSchemeBuilder {

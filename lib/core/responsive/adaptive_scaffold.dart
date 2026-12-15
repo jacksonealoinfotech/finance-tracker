@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/responsive/responsive_context.dart';
+import 'package:flutter/material.dart';
 
 /// Navigation item model for adaptive shell scaffolds.
 final class AdaptiveNavigationDestination {

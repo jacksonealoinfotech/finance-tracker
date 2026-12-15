@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/widgets/display/common_components.dart';
+import 'package:flutter/material.dart';
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});

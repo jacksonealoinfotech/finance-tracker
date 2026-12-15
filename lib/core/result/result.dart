@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:finanace_tracker/core/error/error_mapper.dart';
 import 'package:finanace_tracker/core/error/failure.dart';
+import 'package:flutter/foundation.dart';
 
 /// Sealed functional return type representing either a [Success] with value [T]
 /// or a [FailureResult] with domain [Failure].

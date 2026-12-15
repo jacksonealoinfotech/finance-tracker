@@ -25,7 +25,7 @@ abstract interface class LocalStorageService {
 /// Production implementation of [LocalStorageService] backed by [SharedPreferences].
 final class DefaultLocalStorageService implements LocalStorageService {
   DefaultLocalStorageService({required SharedPreferences preferences})
-      : _preferences = preferences;
+    : _preferences = preferences;
 
   final SharedPreferences _preferences;
 

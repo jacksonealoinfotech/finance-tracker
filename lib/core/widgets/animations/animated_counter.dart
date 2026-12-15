@@ -1,5 +1,5 @@
-import 'package:flutter/widgets.dart';
 import 'package:finanace_tracker/core/constants/app_durations.dart';
+import 'package:flutter/widgets.dart';
 
 /// Smooth ticker counter with slide transitions.
 class AnimatedCounter extends StatelessWidget {

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/security/redacting_logger.dart';
 import 'package:finanace_tracker/core/services/analytics/analytics_service.dart';
+import 'package:flutter/material.dart';
 
 /// Navigation observer capturing route transitions for diagnostics and analytics.
 class AppRouterObserver extends NavigatorObserver {

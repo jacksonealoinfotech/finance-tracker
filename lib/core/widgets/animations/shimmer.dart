@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/theme/app_colors.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
+import 'package:flutter/material.dart';
 
 /// Shimmer skeleton loading effect without external package dependencies.
 ///

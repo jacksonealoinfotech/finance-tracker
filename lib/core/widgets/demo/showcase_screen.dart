@@ -1,6 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:finanace_tracker/core/error/app_exception.dart';
 import 'package:finanace_tracker/core/localization/locale_cubit.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
@@ -18,6 +15,9 @@ import 'package:finanace_tracker/core/widgets/inputs/app_text_field.dart';
 import 'package:finanace_tracker/core/widgets/inputs/search_field.dart';
 import 'package:finanace_tracker/core/widgets/scaffold/app_scaffold.dart';
 import 'package:finanace_tracker/core/widgets/views/async_state_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 /// Interactive showcase screen verifying all core features:
 /// - M3 theme switching

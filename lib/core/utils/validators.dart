@@ -1,10 +1,14 @@
 /// Form input validation rules and error message generators.
 abstract final class Validators {
-  static final RegExp _emailRegExp =
-      RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+  static final RegExp _emailRegExp = RegExp(
+    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+  );
 
   /// Validates that a string is not empty or whitespace only.
-  static String? required(String? value, [String message = 'This field is required']) {
+  static String? required(
+    String? value, [
+    String message = 'This field is required',
+  ]) {
     if (value == null || value.trim().isEmpty) {
       return message;
     }
@@ -12,7 +16,10 @@ abstract final class Validators {
   }
 
   /// Validates standard email address format.
-  static String? email(String? value, [String message = 'Enter a valid email address']) {
+  static String? email(
+    String? value, [
+    String message = 'Enter a valid email address',
+  ]) {
     if (value == null || value.trim().isEmpty) {
       return 'Email is required';
     }
@@ -48,7 +55,11 @@ abstract final class Validators {
   }
 
   /// Validates matching confirmation field (e.g. password confirmation).
-  static String? match(String? value, String? target, [String message = 'Values do not match']) {
+  static String? match(
+    String? value,
+    String? target, [
+    String message = 'Values do not match',
+  ]) {
     if (value != target) {
       return message;
     }

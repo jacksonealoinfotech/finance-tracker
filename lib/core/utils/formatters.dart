@@ -1,26 +1,43 @@
+import 'package:finanace_tracker/core/utils/app_currency.dart';
+import 'package:finanace_tracker/core/utils/app_date_format.dart';
 import 'package:intl/intl.dart';
 
 /// Formatting utilities for dates, currency, and file byte sizes.
 abstract final class Formatters {
-  static final DateFormat _shortDate = DateFormat('MMM d, y');
-  static final DateFormat _dateTime = DateFormat('MMM d, y • HH:mm');
-  static final NumberFormat _currency = NumberFormat.currency(symbol: '\$');
+  static final Map<AppDateFormat, DateFormat> _dates = {
+    for (final format in AppDateFormat.values)
+      format: DateFormat(format.pattern),
+  };
+  static final DateFormat _month = DateFormat('MMMM y');
+  static final DateFormat _time = DateFormat('HH:mm');
 
-  /// Formats date to `Oct 9, 2026`.
-  static String formatDate(DateTime? date) {
-    if (date == null) return '';
-    return _shortDate.format(date);
-  }
+  /// Formats date to `Oct 9, 2026`, or in another [format]. Screens use
+  /// `context.date`, which knows the format that the user chose.
+  static String formatDate(
+    DateTime? date, {
+    AppDateFormat format = AppDateFormat.monthFirst,
+  }) => date == null ? '' : _dates[format]!.format(date);
+
+  /// Formats the month of a date to `October 2026`.
+  static String formatMonth(DateTime date) => _month.format(date);
 
   /// Formats date and time to `Oct 9, 2026 • 14:30`.
-  static String formatDateTime(DateTime? date) {
-    if (date == null) return '';
-    return _dateTime.format(date);
-  }
+  static String formatDateTime(
+    DateTime? date, {
+    AppDateFormat format = AppDateFormat.monthFirst,
+  }) => date == null
+      ? ''
+      : '${formatDate(date, format: format)} • ${_time.format(date)}';
 
-  /// Formats number to currency string `\$1,234.50`.
-  static String formatCurrency(num amount) {
-    return _currency.format(amount);
+  /// Formats an amount in paise/cents, e.g. `12345650` to `₹1,23,456.50`.
+  /// Uses rupees when [currency] is null.
+  static String formatCurrency(int minorUnits, {AppCurrency? currency}) {
+    final selected = currency ?? AppCurrency.inr;
+    return NumberFormat.currency(
+      locale: selected.locale,
+      symbol: selected.symbol,
+      decimalDigits: 2,
+    ).format(minorUnits / 100);
   }
 
   /// Formats raw byte count to readable metric string (`12.4 MB`).

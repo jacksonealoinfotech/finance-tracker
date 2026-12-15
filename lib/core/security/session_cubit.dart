@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finanace_tracker/core/constants/app_durations.dart';
 import 'package:finanace_tracker/core/security/session_state.dart';
 import 'package:finanace_tracker/core/security/token_manager.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Manages active session lifecycle, background auto-lock, and idle timeouts.
 class SessionCubit extends Cubit<SessionState> {

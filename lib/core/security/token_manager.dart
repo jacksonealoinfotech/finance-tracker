@@ -90,8 +90,8 @@ final class TokenManager {
     if (token == null) return true;
 
     final expiry = extractJwtExpiry(token);
-    if (expiry == null)
-      return false; // If not a valid JWT, rely on HTTP 401 interceptor
+    // If not a valid JWT, rely on HTTP 401 interceptor
+    if (expiry == null) return false;
 
     final threshold = DateTime.now().add(AppDurations.tokenExpirySafetyWindow);
     return expiry.isBefore(threshold);

@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:finanace_tracker/core/security/redacting_logger.dart';
+import 'package:flutter/foundation.dart';
 
 /// HTTP logger interceptor filtering sensitive payload tokens through [RedactingLogger].
 class LoggingInterceptor extends Interceptor {

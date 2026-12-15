@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/responsive/app_sizes.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
+import 'package:flutter/material.dart';
 
 /// User profile avatar with initials fallback.
 class AppAvatar extends StatelessWidget {

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:finanace_tracker/core/widgets/animations/shimmer.dart';
+import 'package:flutter/material.dart';
 
 // TODO: Uncomment when `cached_network_image` package is enabled in pubspec.yaml:
 // import 'package:cached_network_image/cached_network_image.dart';

@@ -26,8 +26,7 @@ class Throttler {
 
   void run(void Function() action) {
     final now = DateTime.now();
-    if (_lastExecution == null ||
-        now.difference(_lastExecution!) >= duration) {
+    if (_lastExecution == null || now.difference(_lastExecution!) >= duration) {
       _lastExecution = now;
       action();
     }
@@ -61,7 +60,8 @@ abstract final class RetryHelper {
         }
         await Future<void>.delayed(currentDelay);
         currentDelay = Duration(
-          milliseconds: (currentDelay.inMilliseconds * backoffMultiplier).round(),
+          milliseconds: (currentDelay.inMilliseconds * backoffMultiplier)
+              .round(),
         );
       }
     }

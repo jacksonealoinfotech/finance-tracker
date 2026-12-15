@@ -1,6 +1,6 @@
+import 'package:finanace_tracker/core/di/injection.config.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
-import 'package:finanace_tracker/core/di/injection.config.dart';
 
 /// Global service locator instance.
 final GetIt getIt = GetIt.instance;
@@ -9,7 +9,7 @@ final GetIt getIt = GetIt.instance;
 ///
 /// Order of registration:
 /// 1. Asynchronous pre-resolved singletons (SharedPreferences).
-/// 2. Database & DAOs.
+/// 2. Database & data sources.
 /// 3. Token management & Hardware secure storage.
 /// 4. Network client (DioClient) with security adapters and interceptors.
 /// 5. System services (Notifications, Analytics, Crash reporting).

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
-/// Manages application theme mode with automatic persistent hydration.
+/// Theme mode of the demo screen. The app itself uses `PreferencesCubit`, which
+/// keeps the theme in the database.
 class ThemeCubit extends HydratedCubit<ThemeMode> {
   ThemeCubit() : super(ThemeMode.system);
 

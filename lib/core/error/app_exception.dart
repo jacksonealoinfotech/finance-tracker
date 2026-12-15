@@ -15,7 +15,8 @@ sealed class AppException implements Exception {
   final Object? cause;
 
   @override
-  String toString() => '$runtimeType(message: $message, code: $code, cause: $cause)';
+  String toString() =>
+      '$runtimeType(message: $message, code: $code, cause: $cause)';
 }
 
 /// Device is offline or DNS lookup failed.

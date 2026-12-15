@@ -3,11 +3,7 @@ import 'package:flutter/services.dart';
 
 /// 4-6 digit numeric OTP pin code entry widget.
 class OtpField extends StatefulWidget {
-  const OtpField({
-    required this.onCompleted,
-    super.key,
-    this.length = 6,
-  });
+  const OtpField({required this.onCompleted, super.key, this.length = 6});
 
   final int length;
   final ValueChanged<String> onCompleted;

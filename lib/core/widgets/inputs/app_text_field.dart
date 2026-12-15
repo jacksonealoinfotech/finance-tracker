@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Standard Material 3 styled text input field.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
     this.controller,
+    this.initialValue,
+    this.inputFormatters,
     this.labelText,
     this.hintText,
     this.errorText,
@@ -23,6 +26,10 @@ class AppTextField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+
+  /// Starting text; use this or [controller], not both.
+  final String? initialValue;
+  final List<TextInputFormatter>? inputFormatters;
   final String? labelText;
   final String? hintText;
   final String? errorText;
@@ -43,6 +50,8 @@ class AppTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      initialValue: initialValue,
+      inputFormatters: inputFormatters,
       obscureText: obscureText,
       keyboardType: keyboardType,
       textInputAction: textInputAction,

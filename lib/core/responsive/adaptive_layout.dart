@@ -1,5 +1,5 @@
-import 'package:flutter/widgets.dart';
 import 'package:finanace_tracker/core/responsive/breakpoints.dart';
+import 'package:flutter/widgets.dart';
 
 /// Renders different UI trees depending on the active [WindowSizeClass].
 class AdaptiveLayout extends StatelessWidget {
