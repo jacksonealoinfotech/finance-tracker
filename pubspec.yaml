@@ -2,7 +2,7 @@ name: finanace_tracker
 description: "Production-grade, reusable Flutter Clean Architecture Base Template"
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.13.5
@@ -116,6 +116,9 @@ dev_dependencies:
   mocktail: ^1.0.5
   sqflite_common_ffi: ^2.3.6
 
+  # Launcher icons
+  flutter_launcher_icons: ^0.14.4
+
   # Linting & Analysis
   flutter_lints: ^6.0.0
   very_good_analysis: ^11.0.0
@@ -131,5 +134,37 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    # For PDF reports: the built-in PDF fonts have no ₹.
+    # PDF reports load the font files themselves. Also the font licence.
     - assets/fonts/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+
+# Run tool/generate_app_icons.dart first, which draws these images.
+flutter_launcher_icons:
+  image_path: assets/icon/icon.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  adaptive_icon_background: assets/icon/adaptive_background.png
+  adaptive_icon_foreground: assets/icon/adaptive_foreground.png
+  adaptive_icon_foreground_inset: 0
+  web:
+    generate: true
+    image_path: assets/icon/icon.png
+    background_color: "#0B6A73"
+    theme_color: "#0B6A73"
+  windows:
+    generate: true
+    image_path: assets/icon/icon_desktop.png
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: assets/icon/icon_desktop.png

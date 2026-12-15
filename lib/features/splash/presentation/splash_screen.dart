@@ -6,6 +6,7 @@ import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/router/app_routes.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
 import 'package:finanace_tracker/core/widgets/animations/app_animate.dart';
+import 'package:finanace_tracker/core/widgets/brand/app_logo.dart';
 import 'package:flutter/material.dart';
 
 /// Shows the brand briefly, then opens home. The router sends users without a
@@ -51,11 +52,7 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.account_balance_wallet_rounded,
-                  size: 88,
-                  color: foreground,
-                ),
+                const AppLogo.mark(size: 88),
                 Gap.v16,
                 Text(
                   'Finance Tracker',

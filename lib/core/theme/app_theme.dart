@@ -7,6 +7,9 @@ import 'package:flutter/services.dart';
 
 /// Central theme provider building complete Material 3 Light and Dark configurations.
 abstract final class AppTheme {
+  /// Bundled with the app, see `fonts` in pubspec.yaml.
+  static const String fontFamily = 'Inter';
+
   /// Light theme definition.
   static ThemeData get light => _buildTheme(
     colorScheme: ColorSchemeBuilder.buildLight(),
@@ -36,6 +39,7 @@ abstract final class AppTheme {
 
     // Base Typography
     final baseTextTheme = Typography.material2021().black.apply(
+      fontFamily: fontFamily,
       bodyColor: colorScheme.onSurface,
       displayColor: colorScheme.onSurface,
     );
@@ -65,6 +69,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       brightness: colorScheme.brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
@@ -219,6 +224,7 @@ abstract final class AppTheme {
         // Compact labels, so that five tabs fit on a narrow phone.
         labelTextStyle: WidgetStatePropertyAll(
           TextStyle(
+            fontFamily: fontFamily,
             fontSize: 11,
             letterSpacing: 0,
             fontWeight: FontWeight.w500,
@@ -247,6 +253,7 @@ abstract final class AppTheme {
             ? colorScheme.surfaceContainerHighest
             : const Color(0xFF16302F),
         contentTextStyle: TextStyle(
+          fontFamily: fontFamily,
           color: isDark ? colorScheme.onSurface : Colors.white,
         ),
       ),

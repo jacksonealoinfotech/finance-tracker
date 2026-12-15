@@ -70,8 +70,8 @@ class ReportsRepositoryImpl implements ReportsRepository {
           report: report,
           dateFormat: dateFormat,
           entries: await _entries(report),
-          regularFont: await rootBundle.load('assets/fonts/Roboto-Regular.ttf'),
-          boldFont: await rootBundle.load('assets/fonts/Roboto-Bold.ttf'),
+          regularFont: await rootBundle.load('assets/fonts/Inter-Regular.ttf'),
+          boldFont: await rootBundle.load('assets/fonts/Inter-Bold.ttf'),
         ));
         return (
           name: 'report-$suffix.pdf',

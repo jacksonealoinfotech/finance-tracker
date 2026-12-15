@@ -3,6 +3,7 @@ import 'package:finanace_tracker/core/router/app_routes.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
 import 'package:finanace_tracker/features/shared/presentation/app_page.dart';
 import 'package:finanace_tracker/features/shared/presentation/cards.dart';
+import 'package:finanace_tracker/core/widgets/brand/app_logo.dart';
 import 'package:flutter/material.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -20,11 +21,7 @@ class AboutScreen extends StatelessWidget {
           Center(
             child: Column(
               children: [
-                Icon(
-                  Icons.account_balance_wallet_rounded,
-                  size: 72,
-                  color: context.colors.primary,
-                ),
+                const AppLogo(size: 80),
                 Gap.v12,
                 Text(
                   'Finance Tracker',

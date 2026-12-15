@@ -4,6 +4,7 @@ import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/router/app_routes.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
 import 'package:finanace_tracker/core/widgets/buttons/app_button.dart';
+import 'package:finanace_tracker/core/widgets/brand/app_logo.dart';
 import 'package:flutter/material.dart';
 
 /// Last step before the user enters their details.
@@ -44,11 +45,7 @@ class GetStartedScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.account_balance_wallet_rounded,
-                            size: 72,
-                            color: foreground,
-                          ),
+                          const AppLogo.mark(size: 72),
                           Gap.v24,
                           Text(
                             'Your money, in one place',

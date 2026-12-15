@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/core/theme/app_theme.dart';
 import 'package:finanace_tracker/core/widgets/glass/glass_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -16,20 +17,22 @@ abstract final class AppDialogs {
     final isIos = Theme.of(context).platform == TargetPlatform.iOS;
 
     if (isIos) {
+      // Cupertino dialogs ignore the font of the theme.
+      const font = TextStyle(fontFamily: AppTheme.fontFamily);
       final result = await showCupertinoDialog<bool>(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: Text(title),
-          content: Text(message),
+          title: Text(title, style: font),
+          content: Text(message, style: font),
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(cancelText),
+              child: Text(cancelText, style: font),
             ),
             CupertinoDialogAction(
               isDestructiveAction: isDestructive,
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(confirmText),
+              child: Text(confirmText, style: font),
             ),
           ],
         ),
