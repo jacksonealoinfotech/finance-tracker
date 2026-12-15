@@ -47,6 +47,8 @@ class _Report extends StatelessWidget {
     final cubit = context.read<ReportsCubit>();
     final expenses = report.categories(TransactionType.expense);
     final income = report.categories(TransactionType.income);
+    final memberExpenses = report.members(TransactionType.expense);
+    final memberIncome = report.members(TransactionType.income);
     String money(int amount) =>
         context.money(amount, currencyCode: report.currencyCode);
 
@@ -153,6 +155,20 @@ class _Report extends StatelessWidget {
             ShareList(
               title: 'Income by category',
               shares: income,
+              color: context.incomeChartColor,
+              currencyCode: report.currencyCode,
+            ),
+          if (memberExpenses.isNotEmpty)
+            ShareList(
+              title: 'Expenses by family member',
+              shares: memberExpenses,
+              color: context.expenseChartColor,
+              currencyCode: report.currencyCode,
+            ),
+          if (memberIncome.isNotEmpty)
+            ShareList(
+              title: 'Income by family member',
+              shares: memberIncome,
               color: context.incomeChartColor,
               currencyCode: report.currencyCode,
             ),

@@ -73,6 +73,12 @@ class InsightsScreen extends StatelessWidget {
               onTap: () => const IncomeAnalysisRoute().push<void>(context),
             ),
             EntryTile(
+              icon: Icons.people_outline_rounded,
+              title: 'Family members',
+              subtitle: 'Who earned and spent how much',
+              onTap: () => const FamilyRoute().push<void>(context),
+            ),
+            EntryTile(
               icon: Icons.summarize_outlined,
               title: 'Reports and export',
               onTap: () => const ReportsRoute().push<void>(context),

@@ -1,3 +1,6 @@
+import 'package:finanace_tracker/features/family/presentation/family_labels.dart';
+import 'package:finanace_tracker/features/family/domain/entities/family_member.dart';
+import 'package:finanace_tracker/features/debts/presentation/debt_tile.dart';
 import 'package:finanace_tracker/core/di/injection.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/router/app_routes.dart';
@@ -30,14 +33,17 @@ enum _Scope {
   transactions('Transactions'),
   categories('Categories'),
   accounts('Accounts'),
-  schedules('Schedules');
+  schedules('Schedules'),
+  debts('Borrowed money'),
+  members('Family members');
 
   _Scope(this.label);
 
   final String label;
 }
 
-/// Searches transactions, categories, accounts and schedules.
+/// Searches transactions, categories, accounts, schedules, borrowed money and
+/// family members.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -120,7 +126,8 @@ class _Results extends StatelessWidget {
         child: EmptyView(
           icon: Icons.search_rounded,
           title: 'Find anything',
-          message: 'Transactions, categories, accounts and schedules.',
+          message:
+              'Transactions, accounts, schedules, borrowed money and family.',
         ),
       );
     }
@@ -153,6 +160,11 @@ class _Results extends StatelessWidget {
       (
         _Scope.schedules,
         [for (final item in results.schedules) _ScheduleTile(match: item)],
+      ),
+      (_Scope.debts, [for (final item in results.debts) DebtTile(debt: item)]),
+      (
+        _Scope.members,
+        [for (final item in results.members) _MemberTile(member: item)],
       ),
       (
         _Scope.transactions,
@@ -220,6 +232,25 @@ class _AccountTile extends StatelessWidget {
       value: context.money(balanceMinor, currencyCode: account.currencyCode),
       valueColor: balanceMinor < 0 ? context.colors.error : null,
       onTap: () => AccountDetailsRoute(id: account.id).push<void>(context),
+    );
+  }
+}
+
+class _MemberTile extends StatelessWidget {
+  const _MemberTile({required this.member});
+
+  final FamilyMember member;
+
+  @override
+  Widget build(BuildContext context) {
+    return EntryTile(
+      icon: member.relation.icon,
+      title: member.name,
+      subtitle: [
+        member.relation.label,
+        if (!member.isActive) 'Hidden',
+      ].join(' • '),
+      onTap: () => MemberDetailsRoute(id: member.id).push<void>(context),
     );
   }
 }

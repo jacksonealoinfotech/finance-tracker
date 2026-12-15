@@ -232,6 +232,7 @@ class RecurringScheduleRepositoryImpl implements RecurringScheduleRepository {
             description: schedule.name,
             date: paidOn,
             incomeSourceId: schedule.incomeSourceId,
+            memberId: schedule.memberId,
             notes: notes,
           ),
         ),

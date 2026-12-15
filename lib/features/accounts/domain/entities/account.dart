@@ -83,6 +83,8 @@ class AccountSummary extends Equatable {
     required this.expenseMinor,
     required this.transferInMinor,
     required this.transferOutMinor,
+    required this.borrowedMinor,
+    required this.repaidMinor,
     required this.isInUse,
   });
 
@@ -92,6 +94,10 @@ class AccountSummary extends Equatable {
   final int transferInMinor;
   final int transferOutMinor;
 
+  /// Borrowed money that came in, and what was paid back from this account.
+  final int borrowedMinor;
+  final int repaidMinor;
+
   /// Other records refer to the account, so it can be hidden but not deleted.
   final bool isInUse;
 
@@ -100,7 +106,9 @@ class AccountSummary extends Equatable {
       incomeMinor -
       expenseMinor +
       transferInMinor -
-      transferOutMinor;
+      transferOutMinor +
+      borrowedMinor -
+      repaidMinor;
 
   @override
   List<Object?> get props => [
@@ -109,6 +117,8 @@ class AccountSummary extends Equatable {
     expenseMinor,
     transferInMinor,
     transferOutMinor,
+    borrowedMinor,
+    repaidMinor,
     isInUse,
   ];
 }

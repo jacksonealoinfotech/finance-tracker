@@ -185,6 +185,10 @@ class _Balance extends StatelessWidget {
             ('Spending', '-${money(summary.expenseMinor)}'),
             ('Transfers in', '+${money(summary.transferInMinor)}'),
             ('Transfers out', '-${money(summary.transferOutMinor)}'),
+            if (summary.borrowedMinor > 0)
+              ('Borrowed', '+${money(summary.borrowedMinor)}'),
+            if (summary.repaidMinor > 0)
+              ('Paid back', '-${money(summary.repaidMinor)}'),
           ],
         ),
         if (account.isActive)

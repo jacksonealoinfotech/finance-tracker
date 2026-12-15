@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/core/widgets/glass/glass_dialog.dart';
 import 'package:finanace_tracker/core/di/injection.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/result/result.dart';
@@ -76,7 +77,7 @@ class _Menu extends StatelessWidget {
   }
 
   Future<void> _delete(BuildContext context) async {
-    final choice = await showDialog<DeleteCategoryChoice>(
+    final choice = await showGlassDialog<DeleteCategoryChoice>(
       context: context,
       builder: (_) => DeleteCategoryDialog(edited: edited),
     );

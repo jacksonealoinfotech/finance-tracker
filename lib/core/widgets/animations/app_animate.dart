@@ -93,26 +93,29 @@ class _AppAnimateState extends State<AppAnimate>
         final value = _animation.value;
 
         return switch (widget.type) {
-          AnimationType.fadeIn => Opacity(opacity: value, child: child),
+          AnimationType.fadeIn => Opacity(
+            opacity: value.clamp(0, 1),
+            child: child,
+          ),
           AnimationType.slideUp => Transform.translate(
             offset: Offset(0, 30 * (1.0 - value)),
-            child: Opacity(opacity: value, child: child),
+            child: Opacity(opacity: value.clamp(0, 1), child: child),
           ),
           AnimationType.slideDown => Transform.translate(
             offset: Offset(0, -30 * (1.0 - value)),
-            child: Opacity(opacity: value, child: child),
+            child: Opacity(opacity: value.clamp(0, 1), child: child),
           ),
           AnimationType.slideLeft => Transform.translate(
             offset: Offset(30 * (1.0 - value), 0),
-            child: Opacity(opacity: value, child: child),
+            child: Opacity(opacity: value.clamp(0, 1), child: child),
           ),
           AnimationType.slideRight => Transform.translate(
             offset: Offset(-30 * (1.0 - value), 0),
-            child: Opacity(opacity: value, child: child),
+            child: Opacity(opacity: value.clamp(0, 1), child: child),
           ),
           AnimationType.scale => Transform.scale(
             scale: 0.85 + (0.15 * value),
-            child: Opacity(opacity: value, child: child),
+            child: Opacity(opacity: value.clamp(0, 1), child: child),
           ),
           AnimationType.bounce => Transform.scale(
             scale: 0.5 + (0.5 * value),
@@ -131,14 +134,14 @@ class _AppAnimateState extends State<AppAnimate>
           ),
           AnimationType.rotate => Transform.rotate(
             angle: (1.0 - value) * 0.2,
-            child: Opacity(opacity: value, child: child),
+            child: Opacity(opacity: value.clamp(0, 1), child: child),
           ),
           AnimationType.blurIn => ImageFiltered(
             imageFilter: ImageFilter.blur(
               sigmaX: 10 * (1.0 - value),
               sigmaY: 10 * (1.0 - value),
             ),
-            child: Opacity(opacity: value, child: child),
+            child: Opacity(opacity: value.clamp(0, 1), child: child),
           ),
         };
       },

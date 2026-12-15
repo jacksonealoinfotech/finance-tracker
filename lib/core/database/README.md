@@ -29,13 +29,16 @@ Bloc -> Repository (interface in domain/) -> RepositoryImpl (data/) -> LocalData
 | `accounts` | Cash, bank accounts, cards | |
 | `categories` | Income and expense categories, with optional parent | `categories` |
 | `income_sources` | Employers, projects, clients | `accounts` |
-| `transactions` | Money that actually moved | `accounts`, `categories`, `income_sources`, `scheduled_occurrences` |
+| `transactions` | Money that actually moved | `accounts`, `categories`, `income_sources`, `scheduled_occurrences`, `family_members`, `debts` |
 | `recurring_schedules` | Salary, EMI, rent, subscriptions | `accounts`, `categories`, `income_sources` |
 | `scheduled_occurrences` | Each expected payment of a schedule | `recurring_schedules`, `transactions` |
 | `budgets` | Spending limits; no category means all spending | `categories` |
 | `budget_alerts` | Alerts that were given, so that each appears once a month | `budgets` |
 | `savings_goals` | Goals and the amount saved so far | |
 | `savings_contributions` | Money added to a goal | `savings_goals` |
+| `family_members` | The people whose money the user manages | |
+| `debts` | Borrowed money | `family_members` |
+| `debt_payments` | Money paid back | `debts`, `transactions` |
 | `app_settings` | Key and value pairs. `SettingKeys.onThisPhone` (app lock, privacy) stays out of backups. The PIN is not here, but in the Keychain or Keystore | |
 
 ## Rules
@@ -50,6 +53,8 @@ Bloc -> Repository (interface in domain/) -> RepositoryImpl (data/) -> LocalData
 - **Budget spending** is calculated from expenses, never stored. It counts accounts in the user's currency, and a category includes its subcategories. Each category has at most one active budget per period, which the repository checks.
 - **Budget alerts** are deleted together with their budget. They are also forgotten when the spending drops below their level again.
 - **A goal's saved amount** is the sum of its contributions. Contributions do not touch account balances or transactions.
+- **A family member** can own transactions, income sources, schedules and debts through `member_id`. NULL means the user. Confirming an occurrence copies the member of its schedule.
+- **What is left of a debt** is its amount minus its payments, never stored. Borrowing and paying back are transactions of type `debt` when an account is chosen; `transfer_direction` tells whether money came `in` or went `out`. They change balances, but are not income or expenses. Deleting such a payment or its transaction deletes both.
 - **Transactions** are soft deleted through `deleted_at`. Other records that are in use can only be deactivated or cancelled.
 
 | Version | Change |
@@ -57,6 +62,8 @@ Bloc -> Repository (interface in domain/) -> RepositoryImpl (data/) -> LocalData
 | 1 | All tables |
 | 2 | `recurring_schedules`: `lender_name`, `installments_paid_before` and `interval_count` |
 | 3 | `budget_alerts` |
+| 4 | `family_members`, and `member_id` in `transactions`, `income_sources` and `recurring_schedules` |
+| 5 | `debts`, `debt_payments`, and transactions of type `debt` with a `debt_id` |
 
 ## Backups
 

@@ -80,45 +80,53 @@ class AppGradients extends ThemeExtension<AppGradients> {
   const AppGradients({
     required this.primaryGradient,
     required this.secondaryGradient,
+    required this.onGradient,
   });
 
   final LinearGradient primaryGradient;
   final LinearGradient secondaryGradient;
 
+  /// Text and icons on [primaryGradient].
+  final Color onGradient;
+
   static const light = AppGradients(
     primaryGradient: LinearGradient(
-      colors: [AppColors.lightPrimary, AppColors.lightSecondary],
+      colors: [Color(0xFF0A4F57), Color(0xFF0B6A73), Color(0xFF2A5596)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),
     secondaryGradient: LinearGradient(
-      colors: [AppColors.lightSecondary, Color(0xFF90E0EF)],
+      colors: [AppColors.lightSecondary, Color(0xFFA9C8FF)],
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
     ),
+    onGradient: Colors.white,
   );
 
   static const dark = AppGradients(
     primaryGradient: LinearGradient(
-      colors: [AppColors.darkPrimary, AppColors.darkSecondary],
+      colors: [Color(0xFF0B444B), Color(0xFF0D5A60), Color(0xFF1F4478)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ),
     secondaryGradient: LinearGradient(
-      colors: [AppColors.darkSecondary, Color(0xFF0077B6)],
+      colors: [AppColors.darkSecondary, Color(0xFF2F5D9B)],
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
     ),
+    onGradient: Colors.white,
   );
 
   @override
   ThemeExtension<AppGradients> copyWith({
     LinearGradient? primaryGradient,
     LinearGradient? secondaryGradient,
+    Color? onGradient,
   }) {
     return AppGradients(
       primaryGradient: primaryGradient ?? this.primaryGradient,
       secondaryGradient: secondaryGradient ?? this.secondaryGradient,
+      onGradient: onGradient ?? this.onGradient,
     );
   }
 
@@ -135,6 +143,7 @@ class AppGradients extends ThemeExtension<AppGradients> {
       secondaryGradient:
           LinearGradient.lerp(secondaryGradient, other.secondaryGradient, t) ??
           secondaryGradient,
+      onGradient: Color.lerp(onGradient, other.onGradient, t) ?? onGradient,
     );
   }
 }

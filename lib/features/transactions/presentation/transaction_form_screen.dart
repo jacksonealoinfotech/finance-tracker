@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/features/family/presentation/member_field.dart';
 import 'package:finanace_tracker/features/accounts/presentation/account_field.dart';
 import 'package:finanace_tracker/features/categories/domain/entities/transaction_category.dart';
 import 'package:finanace_tracker/features/income/domain/entities/income_source.dart';
@@ -121,6 +122,7 @@ class _TransactionFormState extends State<_TransactionForm> {
   late String? _categoryId =
       _original?.categoryId ?? _initialSource?.type.categoryId;
   late String? _sourceId = _original?.incomeSourceId ?? _initialSource?.id;
+  late String? _memberId = _original?.memberId ?? _initialSource?.memberId;
   late String? _accountId =
       _original?.accountId ??
       widget.initialAccountId ??
@@ -130,6 +132,9 @@ class _TransactionFormState extends State<_TransactionForm> {
 
   /// Counts up to rebuild the account fields with swapped values.
   int _swaps = 0;
+
+  /// Counts up to rebuild the member field after an income source chose one.
+  int _suggestedMembers = 0;
 
   @override
   void dispose() {
@@ -155,7 +160,11 @@ class _TransactionFormState extends State<_TransactionForm> {
     if (original == null) {
       return widget.isTransfer
           ? const [TransactionType.transfer]
-          : TransactionType.values;
+          : const [
+              TransactionType.income,
+              TransactionType.expense,
+              TransactionType.transfer,
+            ];
     }
     if (original.type == TransactionType.transfer ||
         original.scheduleOccurrenceId != null) {
@@ -231,6 +240,7 @@ class _TransactionFormState extends State<_TransactionForm> {
         description: _title.text,
         date: _date,
         incomeSourceId: _type == TransactionType.income ? _sourceId : null,
+        memberId: _memberId,
         notes: _note.text,
       ),
     );
@@ -302,7 +312,21 @@ class _TransactionFormState extends State<_TransactionForm> {
             onChanged: (id) => setState(() {
               _sourceId = id == _noSource ? null : id;
               _categoryId ??= _findSource(id)?.type.categoryId;
+              if (_findSource(id) case final source?) {
+                _memberId = source.memberId;
+                _suggestedMembers++;
+              }
             }),
+          ),
+        if (!isTransfer && widget.data.members.isNotEmpty)
+          MemberField(
+            key: ValueKey('member $_suggestedMembers'),
+            label: _type == TransactionType.income
+                ? 'Whose income'
+                : 'Whose expense',
+            members: widget.data.members,
+            value: _memberId,
+            onChanged: (id) => _memberId = id,
           ),
         AccountField(
           key: ValueKey('from $_swaps'),
@@ -350,6 +374,12 @@ class _TransactionFormState extends State<_TransactionForm> {
                 ).push<void>(context),
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('Add category'),
+              ),
+            if (!isTransfer)
+              TextButton.icon(
+                onPressed: () => const AddMemberRoute().push<void>(context),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Add family member'),
               ),
           ],
         ),

@@ -1,3 +1,10 @@
+import 'package:finanace_tracker/features/family/presentation/member_details_screen.dart';
+import 'package:finanace_tracker/features/family/presentation/member_form_screen.dart';
+import 'package:finanace_tracker/features/family/presentation/family_screen.dart';
+import 'package:finanace_tracker/features/debts/presentation/debt_payment_screen.dart';
+import 'package:finanace_tracker/features/debts/presentation/debt_details_screen.dart';
+import 'package:finanace_tracker/features/debts/presentation/debt_form_screen.dart';
+import 'package:finanace_tracker/features/debts/presentation/debts_screen.dart';
 import 'package:finanace_tracker/features/insights/presentation/savings_rate_screen.dart';
 import 'package:finanace_tracker/features/emi/presentation/emi_form_screen.dart';
 import 'package:finanace_tracker/features/recurring/presentation/recurring_expense_form_screen.dart';
@@ -609,6 +616,98 @@ class AddContributionRoute extends GoRouteData with $AddContributionRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       AddContributionScreen(goalId: id);
+}
+
+@TypedGoRoute<DebtsRoute>(path: '/debts')
+class DebtsRoute extends GoRouteData with $DebtsRoute {
+  const DebtsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const DebtsScreen();
+}
+
+@TypedGoRoute<AddDebtRoute>(path: '/debts/new')
+class AddDebtRoute extends GoRouteData with $AddDebtRoute {
+  const AddDebtRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const DebtFormScreen();
+}
+
+@TypedGoRoute<DebtDetailsRoute>(path: '/debts/:id')
+class DebtDetailsRoute extends GoRouteData with $DebtDetailsRoute {
+  const DebtDetailsRoute({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      DebtDetailsScreen(debtId: id);
+}
+
+@TypedGoRoute<EditDebtRoute>(path: '/debts/:id/edit')
+class EditDebtRoute extends GoRouteData with $EditDebtRoute {
+  const EditDebtRoute({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      DebtFormScreen(debtId: id);
+}
+
+@TypedGoRoute<AddDebtPaymentRoute>(path: '/debts/:id/pay')
+class AddDebtPaymentRoute extends GoRouteData with $AddDebtPaymentRoute {
+  const AddDebtPaymentRoute({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      DebtPaymentScreen(debtId: id);
+}
+
+@TypedGoRoute<FamilyRoute>(path: '/family')
+class FamilyRoute extends GoRouteData with $FamilyRoute {
+  const FamilyRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const FamilyScreen();
+}
+
+@TypedGoRoute<AddMemberRoute>(path: '/family/new')
+class AddMemberRoute extends GoRouteData with $AddMemberRoute {
+  const AddMemberRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const MemberFormScreen();
+}
+
+/// The id is that of a member, or `selfMemberId` for the user.
+@TypedGoRoute<MemberDetailsRoute>(path: '/family/:id')
+class MemberDetailsRoute extends GoRouteData with $MemberDetailsRoute {
+  const MemberDetailsRoute({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      MemberDetailsScreen(memberId: id);
+}
+
+@TypedGoRoute<EditMemberRoute>(path: '/family/:id/edit')
+class EditMemberRoute extends GoRouteData with $EditMemberRoute {
+  const EditMemberRoute({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      MemberFormScreen(memberId: id);
 }
 
 @TypedGoRoute<NotificationsRoute>(path: '/notifications')

@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/features/family/presentation/member_field.dart';
 import 'package:finanace_tracker/features/schedules/presentation/schedule_labels.dart';
 import 'package:finanace_tracker/core/di/injection.dart';
 import 'package:finanace_tracker/core/result/result.dart';
@@ -65,6 +66,7 @@ class _IncomeSourceFormState extends State<_IncomeSourceForm> {
   );
   late IncomeSourceType? _type = _source?.type ?? widget.initialType;
   late String? _accountId = _source?.accountId;
+  late String? _memberId = _source?.memberId;
   late ScheduleFrequency? _frequency =
       _schedule?.frequency ?? _suggestedFrequency;
   late int? _firstDay = _schedule?.expectedStartDay;
@@ -103,6 +105,7 @@ class _IncomeSourceFormState extends State<_IncomeSourceForm> {
         description: _source?.description,
         defaultAmountMinor: MoneyParser.tryParse(_amount.text),
         accountId: _selectedAccountId,
+        memberId: _memberId,
       ),
       frequency == null
           ? null
@@ -155,6 +158,13 @@ class _IncomeSourceFormState extends State<_IncomeSourceForm> {
           controller: _name,
           icon: Icons.work_outline_rounded,
         ),
+        if (widget.data.members.isNotEmpty)
+          MemberField(
+            label: 'Whose income',
+            members: widget.data.members,
+            value: _memberId,
+            onChanged: (id) => _memberId = id,
+          ),
         AmountField(
           label: repeats ? 'Expected amount' : 'Expected amount (optional)',
           controller: _amount,

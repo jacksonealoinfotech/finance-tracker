@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
 import 'package:finanace_tracker/core/widgets/buttons/app_button.dart';
@@ -15,7 +16,7 @@ class NotFoundScreen extends StatelessWidget {
     final colors = context.colors;
     final textTheme = context.text;
 
-    return Scaffold(
+    return GlassScaffold(
       appBar: AppBar(title: const Text('Page Not Found')),
       body: Center(
         child: Padding(

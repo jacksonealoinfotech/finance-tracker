@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
 import 'package:finanace_tracker/core/config/env.dart';
 import 'package:finanace_tracker/core/di/injection.dart';
 import 'package:finanace_tracker/core/security/device_integrity_service.dart';
@@ -64,7 +65,7 @@ class _SecurityCheckScreenState extends State<SecurityCheckScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
+    return GlassScaffold(
       appBar: AppBar(
         title: const Text('Security & MASVS Self-Check'),
         actions: [

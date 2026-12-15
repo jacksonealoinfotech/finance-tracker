@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
 import 'package:finanace_tracker/core/responsive/app_insets.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/result/result.dart';
@@ -107,7 +108,7 @@ class _LockScreenState extends State<LockScreen> {
     final useBiometrics = context.select(
       (AppLockCubit cubit) => cubit.state.settings.useBiometrics,
     );
-    return Scaffold(
+    return GlassScaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

@@ -1,3 +1,5 @@
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
+import 'package:finanace_tracker/core/constants/app_durations.dart';
 import 'package:finanace_tracker/features/shared/presentation/date_extension.dart';
 import 'package:finanace_tracker/core/utils/calendar_date.dart';
 import 'package:finanace_tracker/features/schedules/presentation/bloc/calendar_cubit.dart';
@@ -84,7 +86,7 @@ class _CalendarState extends State<_Calendar> {
 
     return PageList(
       children: [
-        Card(
+        GlassCard(
           child: Padding(
             padding: AppInsets.allSm,
             child: Column(
@@ -205,11 +207,14 @@ class _CalendarState extends State<_Calendar> {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: () => setState(() => _selected = date),
-        child: Container(
+        child: AnimatedContainer(
+          duration: AppDurations.fast,
           margin: const EdgeInsets.all(AppSpacing.xxxs),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isSelected ? context.colors.primary : null,
+            color: isSelected
+                ? context.colors.primary
+                : context.colors.primary.withValues(alpha: 0),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

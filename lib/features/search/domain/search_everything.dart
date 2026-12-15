@@ -1,3 +1,7 @@
+import 'package:finanace_tracker/features/family/domain/repositories/family_repository.dart';
+import 'package:finanace_tracker/features/family/domain/entities/family_member.dart';
+import 'package:finanace_tracker/features/debts/domain/repositories/debt_repository.dart';
+import 'package:finanace_tracker/features/debts/domain/entities/debt.dart';
 import 'package:finanace_tracker/core/result/result.dart';
 import 'package:finanace_tracker/core/usecases/usecase.dart';
 import 'package:finanace_tracker/core/utils/page_request.dart';
@@ -27,6 +31,8 @@ class SearchResults {
     this.categories = const [],
     this.accounts = const [],
     this.schedules = const [],
+    this.debts = const [],
+    this.members = const [],
   });
 
   final String query;
@@ -36,16 +42,20 @@ class SearchResults {
   final List<TransactionCategory> categories;
   final List<AccountBalance> accounts;
   final List<ScheduleMatch> schedules;
+  final List<Debt> debts;
+  final List<FamilyMember> members;
 
   bool get isEmpty =>
       transactions.isEmpty &&
       categories.isEmpty &&
       accounts.isEmpty &&
-      schedules.isEmpty;
+      schedules.isEmpty &&
+      debts.isEmpty &&
+      members.isEmpty;
 }
 
-/// Finds text in transactions, categories, accounts and schedules, hidden and
-/// stopped ones included. Ignores capitals.
+/// Finds text in transactions, categories, accounts, schedules, borrowed money
+/// and family members, hidden and stopped ones included. Ignores capitals.
 @injectable
 class SearchEverything implements UseCase<SearchResults, String> {
   const SearchEverything(
@@ -53,6 +63,8 @@ class SearchEverything implements UseCase<SearchResults, String> {
     this._categories,
     this._getBalances,
     this._schedules,
+    this._debts,
+    this._family,
   );
 
   static const transactionLimit = 50;
@@ -61,6 +73,8 @@ class SearchEverything implements UseCase<SearchResults, String> {
   final CategoryRepository _categories;
   final GetAccountBalances _getBalances;
   final RecurringScheduleRepository _schedules;
+  final DebtRepository _debts;
+  final FamilyRepository _family;
 
   @override
   Future<Result<SearchResults>> call(String params) async {
@@ -77,17 +91,24 @@ class SearchEverything implements UseCase<SearchResults, String> {
     final accounts = await _getBalances(const NoParams());
     final schedules = await _schedules.getSchedules(includeInactive: true);
 
-    switch ((transactions, categories, accounts, schedules)) {
-      case (FailureResult(:final failure), _, _, _) ||
-          (_, FailureResult(:final failure), _, _) ||
-          (_, _, FailureResult(:final failure), _) ||
-          (_, _, _, FailureResult(:final failure)):
+    final debts = await _debts.getDebts();
+    final members = await _family.getMembers(includeInactive: true);
+
+    switch ((transactions, categories, accounts, schedules, debts, members)) {
+      case (FailureResult(:final failure), _, _, _, _, _) ||
+          (_, FailureResult(:final failure), _, _, _, _) ||
+          (_, _, FailureResult(:final failure), _, _, _) ||
+          (_, _, _, FailureResult(:final failure), _, _) ||
+          (_, _, _, _, FailureResult(:final failure), _) ||
+          (_, _, _, _, _, FailureResult(:final failure)):
         return Result.failure(failure);
       case (
         Success(data: final transactions),
         Success(data: final categories),
         Success(data: final accounts),
         Success(data: final schedules),
+        Success(data: final debts),
+        Success(data: final members),
       ):
         final text = query.toLowerCase();
         bool matches(List<String?> fields) =>
@@ -140,6 +161,15 @@ class SearchEverything implements UseCase<SearchResults, String> {
                   item.category?.name,
                 ]))
                   item,
+            ],
+            debts: [
+              for (final debt in debts)
+                if (matches([debt.lenderName, debt.memberName, debt.notes]))
+                  debt,
+            ],
+            members: [
+              for (final member in members)
+                if (matches([member.name, member.relation.code])) member,
             ],
           ),
         );

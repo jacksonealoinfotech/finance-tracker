@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
+import 'package:finanace_tracker/core/constants/app_durations.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/router/app_routes.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
@@ -37,14 +39,15 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = context.colors.onPrimary;
+    final foreground = context.gradients.onGradient;
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(gradient: context.gradients.primaryGradient),
+      body: GradientPanel(
         child: Center(
           child: AppAnimate(
             type: AnimationType.scale,
+            duration: AppDurations.slow,
+            curve: Curves.easeOutBack,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

@@ -6,6 +6,7 @@ import 'package:finanace_tracker/core/result/result.dart';
 import 'package:finanace_tracker/core/utils/calendar_date.dart';
 import 'package:finanace_tracker/core/utils/page_request.dart';
 import 'package:finanace_tracker/features/accounts/data/datasources/account_local_data_source.dart';
+import 'package:finanace_tracker/features/debts/data/datasources/debt_local_data_source.dart';
 import 'package:finanace_tracker/features/schedules/data/datasources/occurrence_local_data_source.dart';
 import 'package:finanace_tracker/features/transactions/data/datasources/transaction_local_data_source.dart';
 import 'package:finanace_tracker/features/transactions/data/models/transaction_model.dart';
@@ -21,12 +22,14 @@ class TransactionRepositoryImpl implements TransactionRepository {
     this._transactions,
     this._accounts,
     this._occurrences,
+    this._debtPayments,
   );
 
   final AppDatabase _database;
   final TransactionLocalDataSource _transactions;
   final AccountLocalDataSource _accounts;
   final OccurrenceLocalDataSource _occurrences;
+  final DebtPaymentLocalDataSource _debtPayments;
 
   @override
   Stream<void> get changes => _database.changes;
@@ -51,6 +54,11 @@ class TransactionRepositoryImpl implements TransactionRepository {
       if (current.type == TransactionType.transfer) {
         throw const ValidationException(
           message: 'A transfer must be edited as a whole.',
+        );
+      }
+      if (current.type == TransactionType.debt) {
+        throw const ValidationException(
+          message: 'Borrowed money is edited on its own page.',
         );
       }
 
@@ -149,10 +157,15 @@ class TransactionRepositoryImpl implements TransactionRepository {
         return;
       }
 
-      // Unlinked, so that the deleted row does not hold on to the occurrence.
+      // Without its transaction, a payment for borrowed money is owed again.
+      if (current.debtId != null) {
+        await _debtPayments.deleteByTransaction(txn, id);
+      }
+      // Unlinked, so that the deleted row does not hold on to other records.
       await _transactions.update(txn, id, {
         ...deleted,
         'schedule_occurrence_id': null,
+        'debt_id': null,
       });
       final occurrenceId = current.scheduleOccurrenceId;
       if (occurrenceId != null) await _occurrences.reopen(txn, occurrenceId);

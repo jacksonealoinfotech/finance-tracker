@@ -57,12 +57,33 @@ import '../../features/categories/presentation/bloc/categories_cubit.dart'
     as _i358;
 import '../../features/categories/presentation/bloc/category_form_cubit.dart'
     as _i976;
+import '../../features/debts/data/datasources/debt_local_data_source.dart'
+    as _i475;
+import '../../features/debts/data/repositories/debt_repository_impl.dart'
+    as _i140;
+import '../../features/debts/domain/repositories/debt_repository.dart' as _i35;
+import '../../features/debts/presentation/bloc/debt_details_cubit.dart'
+    as _i349;
+import '../../features/debts/presentation/bloc/debt_form_cubit.dart' as _i191;
+import '../../features/debts/presentation/bloc/debts_cubit.dart' as _i78;
+import '../../features/family/data/datasources/family_member_local_data_source.dart'
+    as _i1014;
+import '../../features/family/data/repositories/family_repository_impl.dart'
+    as _i590;
+import '../../features/family/domain/repositories/family_repository.dart'
+    as _i797;
+import '../../features/family/presentation/bloc/family_cubit.dart' as _i620;
+import '../../features/family/presentation/bloc/member_details_cubit.dart'
+    as _i391;
+import '../../features/family/presentation/bloc/member_form_cubit.dart'
+    as _i334;
+import '../../features/family/presentation/bloc/members_cubit.dart' as _i410;
 import '../../features/goals/data/datasources/savings_goal_local_data_source.dart'
     as _i105;
 import '../../features/goals/data/repositories/savings_goal_repository_impl.dart'
     as _i827;
 import '../../features/goals/domain/repositories/savings_goal_repository.dart'
-    as _i443;
+    as _i444;
 import '../../features/goals/presentation/bloc/goal_details_cubit.dart'
     as _i251;
 import '../../features/goals/presentation/bloc/goal_form_cubit.dart' as _i236;
@@ -125,7 +146,7 @@ import '../../features/schedules/presentation/bloc/schedule_history_cubit.dart'
 import '../../features/schedules/presentation/bloc/upcoming_payments_cubit.dart'
     as _i201;
 import '../../features/search/domain/search_everything.dart' as _i873;
-import '../../features/search/presentation/bloc/search_cubit.dart' as _i78;
+import '../../features/search/presentation/bloc/search_cubit.dart' as _i79;
 import '../../features/security/data/app_lock_repository_impl.dart' as _i557;
 import '../../features/security/data/pin_hasher.dart' as _i292;
 import '../../features/security/domain/app_lock_repository.dart' as _i966;
@@ -143,7 +164,7 @@ import '../../features/settings/presentation/bloc/reminder_settings_cubit.dart'
 import '../../features/transactions/data/datasources/transaction_local_data_source.dart'
     as _i371;
 import '../../features/transactions/data/repositories/transaction_repository_impl.dart'
-    as _i444;
+    as _i443;
 import '../../features/transactions/domain/repositories/transaction_repository.dart'
     as _i421;
 import '../../features/transactions/presentation/bloc/transaction_details_cubit.dart'
@@ -230,6 +251,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i390.CategoryLocalDataSource>(
       () => const _i390.CategoryLocalDataSource(),
     );
+    gh.lazySingleton<_i475.DebtLocalDataSource>(
+      () => const _i475.DebtLocalDataSource(),
+    );
+    gh.lazySingleton<_i475.DebtPaymentLocalDataSource>(
+      () => const _i475.DebtPaymentLocalDataSource(),
+    );
+    gh.lazySingleton<_i1014.FamilyMemberLocalDataSource>(
+      () => const _i1014.FamilyMemberLocalDataSource(),
+    );
     gh.lazySingleton<_i105.SavingsGoalLocalDataSource>(
       () => const _i105.SavingsGoalLocalDataSource(),
     );
@@ -255,6 +285,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i371.TransactionLocalDataSource>(
       () => const _i371.TransactionLocalDataSource(),
     );
+    gh.lazySingleton<_i421.TransactionRepository>(
+      () => _i443.TransactionRepositoryImpl(
+        gh<_i982.AppDatabase>(),
+        gh<_i371.TransactionLocalDataSource>(),
+        gh<_i688.AccountLocalDataSource>(),
+        gh<_i449.OccurrenceLocalDataSource>(),
+        gh<_i475.DebtPaymentLocalDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i759.RecurringScheduleWriter>(
       () => _i759.RecurringScheduleWriter(
         gh<_i692.RecurringScheduleLocalDataSource>(),
@@ -273,7 +312,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i818.BudgetAlertLocalDataSource>(),
       ),
     );
-    gh.lazySingleton<_i443.SavingsGoalRepository>(
+    gh.lazySingleton<_i35.DebtRepository>(
+      () => _i140.DebtRepositoryImpl(
+        gh<_i982.AppDatabase>(),
+        gh<_i475.DebtLocalDataSource>(),
+        gh<_i475.DebtPaymentLocalDataSource>(),
+        gh<_i371.TransactionLocalDataSource>(),
+        gh<_i688.AccountLocalDataSource>(),
+      ),
+    );
+    gh.factory<_i480.TransactionListCubit>(
+      () => _i480.TransactionListCubit(gh<_i421.TransactionRepository>()),
+    );
+    gh.lazySingleton<_i444.SavingsGoalRepository>(
       () => _i827.SavingsGoalRepositoryImpl(
         gh<_i982.AppDatabase>(),
         gh<_i105.SavingsGoalLocalDataSource>(),
@@ -282,6 +333,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i507.BackupFolders>(
       () => const _i507.DefaultBackupFolders(),
+    );
+    gh.factory<_i78.DebtsCubit>(
+      () => _i78.DebtsCubit(gh<_i35.DebtRepository>()),
     );
     gh.lazySingleton<_i606.InsightsRepository>(
       () => _i517.InsightsRepositoryImpl(
@@ -313,7 +367,7 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.factory<_i331.GoalsCubit>(
-      () => _i331.GoalsCubit(gh<_i443.SavingsGoalRepository>()),
+      () => _i331.GoalsCubit(gh<_i444.SavingsGoalRepository>()),
     );
     gh.lazySingleton<_i966.AppLockRepository>(
       () => _i557.AppLockRepositoryImpl(
@@ -326,7 +380,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factoryParam<_i251.GoalDetailsCubit, String, dynamic>(
       (_id, _) =>
-          _i251.GoalDetailsCubit(gh<_i443.SavingsGoalRepository>(), _id),
+          _i251.GoalDetailsCubit(gh<_i444.SavingsGoalRepository>(), _id),
+    );
+    gh.lazySingleton<_i797.FamilyRepository>(
+      () => _i590.FamilyRepositoryImpl(
+        gh<_i982.AppDatabase>(),
+        gh<_i1014.FamilyMemberLocalDataSource>(),
+      ),
     );
     gh.lazySingleton<_i674.SettingsRepository>(
       () => _i955.SettingsRepositoryImpl(
@@ -353,7 +413,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factoryParam<_i236.GoalFormCubit, String?, dynamic>(
       (_goalId, _) =>
-          _i236.GoalFormCubit(gh<_i443.SavingsGoalRepository>(), _goalId),
+          _i236.GoalFormCubit(gh<_i444.SavingsGoalRepository>(), _goalId),
     );
     gh.factoryParam<_i353.IncomeSourceDetailsCubit, String, dynamic>(
       (_id, _) => _i353.IncomeSourceDetailsCubit(
@@ -368,14 +428,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => networkModule.tokenManager(
         gh<_i77.TokenStorage>(),
         gh<_i460.SharedPreferences>(),
-      ),
-    );
-    gh.lazySingleton<_i421.TransactionRepository>(
-      () => _i444.TransactionRepositoryImpl(
-        gh<_i982.AppDatabase>(),
-        gh<_i371.TransactionLocalDataSource>(),
-        gh<_i688.AccountLocalDataSource>(),
-        gh<_i449.OccurrenceLocalDataSource>(),
       ),
     );
     gh.factory<_i936.ReminderSettingsCubit>(
@@ -412,15 +464,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i421.TransactionRepository>(),
       ),
     );
-    gh.factoryParam<_i879.ExpenseFormCubit, String?, dynamic>(
-      (_id, _) => _i879.ExpenseFormCubit(
-        gh<_i422.RecurringScheduleRepository>(),
-        gh<_i706.AccountRepository>(),
-        gh<_i266.CategoryRepository>(),
-        gh<_i229.NotificationService>(),
-        _id,
-      ),
-    );
     gh.factoryParam<_i1052.ExpensePlansCubit, bool, dynamic>(
       (_isEmi, _) => _i1052.ExpensePlansCubit(
         gh<_i422.RecurringScheduleRepository>(),
@@ -440,6 +483,23 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i552.TokenManager>(),
       ),
     );
+    gh.factoryParam<_i349.DebtDetailsCubit, String, dynamic>(
+      (_id, _) => _i349.DebtDetailsCubit(
+        gh<_i35.DebtRepository>(),
+        gh<_i706.AccountRepository>(),
+        _id,
+      ),
+    );
+    gh.factoryParam<_i879.ExpenseFormCubit, String?, dynamic>(
+      (_id, _) => _i879.ExpenseFormCubit(
+        gh<_i422.RecurringScheduleRepository>(),
+        gh<_i706.AccountRepository>(),
+        gh<_i266.CategoryRepository>(),
+        gh<_i797.FamilyRepository>(),
+        gh<_i229.NotificationService>(),
+        _id,
+      ),
+    );
     gh.factoryParam<_i856.PaymentConfirmationCubit, String, dynamic>(
       (_id, _) => _i856.PaymentConfirmationCubit(
         gh<_i422.RecurringScheduleRepository>(),
@@ -447,8 +507,8 @@ extension GetItInjectableX on _i174.GetIt {
         _id,
       ),
     );
-    gh.factory<_i480.TransactionListCubit>(
-      () => _i480.TransactionListCubit(gh<_i421.TransactionRepository>()),
+    gh.factoryParam<_i334.MemberFormCubit, String?, dynamic>(
+      (_id, _) => _i334.MemberFormCubit(gh<_i797.FamilyRepository>(), _id),
     );
     gh.factory<_i429.GetAccountBalances>(
       () => _i429.GetAccountBalances(gh<_i706.AccountRepository>()),
@@ -456,13 +516,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i777.AccountsCubit>(
       () => _i777.AccountsCubit(
         gh<_i706.AccountRepository>(),
-        gh<_i429.GetAccountBalances>(),
-      ),
-    );
-    gh.factory<_i816.HomeCubit>(
-      () => _i816.HomeCubit(
-        gh<_i421.TransactionRepository>(),
-        gh<_i422.RecurringScheduleRepository>(),
         gh<_i429.GetAccountBalances>(),
       ),
     );
@@ -477,22 +530,8 @@ extension GetItInjectableX on _i174.GetIt {
       (_categoryId, _) =>
           _i976.CategoryFormCubit(gh<_i266.CategoryRepository>(), _categoryId),
     );
-    gh.lazySingleton<_i269.PaymentReminderService>(
-      () => _i269.PaymentReminderService(
-        gh<_i422.RecurringScheduleRepository>(),
-        gh<_i674.SettingsRepository>(),
-        gh<_i229.NotificationService>(),
-        gh<_i978.RedactingLogger>(),
-      ),
-      dispose: (i) => i.dispose(),
-    );
-    gh.factory<_i873.SearchEverything>(
-      () => _i873.SearchEverything(
-        gh<_i421.TransactionRepository>(),
-        gh<_i266.CategoryRepository>(),
-        gh<_i429.GetAccountBalances>(),
-        gh<_i422.RecurringScheduleRepository>(),
-      ),
+    gh.factory<_i410.MembersCubit>(
+      () => _i410.MembersCubit(gh<_i797.FamilyRepository>()),
     );
     gh.factoryParam<_i959.ExpensePlanCubit, String, dynamic>(
       (_id, _) =>
@@ -507,11 +546,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factoryParam<_i892.AccountDetailsCubit, String, dynamic>(
       (_id, _) => _i892.AccountDetailsCubit(gh<_i706.AccountRepository>(), _id),
     );
-    gh.factoryParam<_i477.IncomeSourceFormCubit, String?, dynamic>(
-      (_id, _) => _i477.IncomeSourceFormCubit(
+    gh.factoryParam<_i315.TransactionFormCubit, String?, dynamic>(
+      (_id, _) => _i315.TransactionFormCubit(
+        gh<_i421.TransactionRepository>(),
+        gh<_i429.GetAccountBalances>(),
+        gh<_i266.CategoryRepository>(),
         gh<_i61.IncomeSourceRepository>(),
-        gh<_i706.AccountRepository>(),
-        gh<_i229.NotificationService>(),
+        gh<_i797.FamilyRepository>(),
         _id,
       ),
     );
@@ -521,17 +562,42 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i982.AppDatabase>(),
       ),
     );
-    gh.factoryParam<_i315.TransactionFormCubit, String?, dynamic>(
-      (_id, _) => _i315.TransactionFormCubit(
-        gh<_i421.TransactionRepository>(),
-        gh<_i429.GetAccountBalances>(),
-        gh<_i266.CategoryRepository>(),
-        gh<_i61.IncomeSourceRepository>(),
+    gh.factoryParam<_i391.MemberDetailsCubit, String, dynamic>(
+      (_id, _) => _i391.MemberDetailsCubit(
+        gh<_i797.FamilyRepository>(),
+        gh<_i789.ProfileRepository>(),
         _id,
       ),
     );
+    gh.factoryParam<_i477.IncomeSourceFormCubit, String?, dynamic>(
+      (_id, _) => _i477.IncomeSourceFormCubit(
+        gh<_i61.IncomeSourceRepository>(),
+        gh<_i706.AccountRepository>(),
+        gh<_i797.FamilyRepository>(),
+        gh<_i229.NotificationService>(),
+        _id,
+      ),
+    );
+    gh.lazySingleton<_i269.PaymentReminderService>(
+      () => _i269.PaymentReminderService(
+        gh<_i422.RecurringScheduleRepository>(),
+        gh<_i674.SettingsRepository>(),
+        gh<_i229.NotificationService>(),
+        gh<_i978.RedactingLogger>(),
+        gh<_i35.DebtRepository>(),
+      ),
+      dispose: (i) => i.dispose(),
+    );
     gh.factory<_i358.CategoriesCubit>(
       () => _i358.CategoriesCubit(gh<_i266.CategoryRepository>()),
+    );
+    gh.factory<_i66.NotificationsCubit>(
+      () => _i66.NotificationsCubit(
+        gh<_i422.RecurringScheduleRepository>(),
+        gh<_i1021.BudgetRepository>(),
+        gh<_i789.ProfileRepository>(),
+        gh<_i35.DebtRepository>(),
+      ),
     );
     gh.factoryParam<_i600.BudgetFormCubit, String?, dynamic>(
       (_budgetId, _) => _i600.BudgetFormCubit(
@@ -539,6 +605,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i266.CategoryRepository>(),
         gh<_i229.NotificationService>(),
         _budgetId,
+      ),
+    );
+    gh.factory<_i816.HomeCubit>(
+      () => _i816.HomeCubit(
+        gh<_i421.TransactionRepository>(),
+        gh<_i422.RecurringScheduleRepository>(),
+        gh<_i429.GetAccountBalances>(),
+        gh<_i35.DebtRepository>(),
+      ),
+    );
+    gh.factory<_i620.FamilyCubit>(
+      () => _i620.FamilyCubit(
+        gh<_i797.FamilyRepository>(),
+        gh<_i789.ProfileRepository>(),
       ),
     );
     gh.lazySingleton<_i666.ProfileCubit>(
@@ -552,12 +632,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i828.ReportsRepository>(),
         gh<_i789.ProfileRepository>(),
         gh<_i572.FileShareService>(),
-      ),
-    );
-    gh.factory<_i78.SearchCubit>(
-      () => _i78.SearchCubit(
-        gh<_i421.TransactionRepository>(),
-        gh<_i873.SearchEverything>(),
       ),
     );
     gh.lazySingleton<_i574.BackupRepository>(
@@ -594,11 +668,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i789.ProfileRepository>(),
       ),
     );
-    gh.factory<_i66.NotificationsCubit>(
-      () => _i66.NotificationsCubit(
+    gh.factory<_i873.SearchEverything>(
+      () => _i873.SearchEverything(
+        gh<_i421.TransactionRepository>(),
+        gh<_i266.CategoryRepository>(),
+        gh<_i429.GetAccountBalances>(),
         gh<_i422.RecurringScheduleRepository>(),
-        gh<_i1021.BudgetRepository>(),
+        gh<_i35.DebtRepository>(),
+        gh<_i797.FamilyRepository>(),
+      ),
+    );
+    gh.factoryParam<_i191.DebtFormCubit, String?, dynamic>(
+      (_id, _) => _i191.DebtFormCubit(
+        gh<_i35.DebtRepository>(),
+        gh<_i706.AccountRepository>(),
+        gh<_i797.FamilyRepository>(),
         gh<_i789.ProfileRepository>(),
+        gh<_i229.NotificationService>(),
+        _id,
       ),
     );
     gh.factory<_i641.InsightsCubit>(
@@ -619,6 +706,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i812.SecureStorageService>(),
         gh<_i982.AppDatabase>(),
         gh<_i574.BackupRepository>(),
+      ),
+    );
+    gh.factory<_i79.SearchCubit>(
+      () => _i79.SearchCubit(
+        gh<_i421.TransactionRepository>(),
+        gh<_i873.SearchEverything>(),
       ),
     );
     gh.factory<_i690.BackupCubit>(

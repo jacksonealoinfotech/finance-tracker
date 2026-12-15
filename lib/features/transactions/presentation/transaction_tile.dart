@@ -30,6 +30,8 @@ class TransactionTile extends StatelessWidget {
     TransactionType.expense => false,
     TransactionType.transfer =>
       accountId == null ? null : entry.toAccountId == accountId,
+    TransactionType.debt =>
+      entry.transaction.transferDirection == TransferDirection.incoming,
   };
 
   @override
@@ -41,7 +43,10 @@ class TransactionTile extends StatelessWidget {
     );
 
     return EntryTile(
-      icon: iconForKey(entry.categoryIcon ?? 'transfer'),
+      icon: iconForKey(
+        entry.categoryIcon ??
+            (transaction.type == TransactionType.debt ? 'debt' : 'transfer'),
+      ),
       iconColor: switch (entry.categoryColor) {
         final hex? => categoryColor(hex),
         null => null,
@@ -51,9 +56,13 @@ class TransactionTile extends StatelessWidget {
         if (entry.toAccountName case final to?)
           '${entry.accountName} → $to'
         else ...[
-          ?entry.categoryName,
+          if (transaction.type == TransactionType.debt)
+            'Debt'
+          else
+            ?entry.categoryName,
           if (!showDate) entry.accountName,
         ],
+        ?entry.memberName,
         if (showDate) context.date(transaction.date.toDateTime()),
       ].join(' • '),
       value: switch (_isIncoming) {

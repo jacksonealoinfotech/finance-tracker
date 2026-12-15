@@ -108,6 +108,7 @@ class IncomeSourceRepositoryImpl implements IncomeSourceRepository {
       accountId: accountId,
       categoryId: source.type.categoryId,
       incomeSourceId: sourceId,
+      memberId: source.memberId,
       frequency: schedule.frequency,
       startDate: schedule.startDate,
       endDate: current?.endDate,

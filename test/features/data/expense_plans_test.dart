@@ -200,6 +200,7 @@ void main() {
         db.settings,
         phone,
         RedactingLogger(Talker()),
+        db.debts,
         now: () => now,
       );
     });

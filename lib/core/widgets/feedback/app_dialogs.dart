@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/core/widgets/glass/glass_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -36,7 +37,7 @@ abstract final class AppDialogs {
       return result ?? false;
     }
 
-    final result = await showDialog<bool>(
+    final result = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),
@@ -61,7 +62,7 @@ abstract final class AppDialogs {
     required BuildContext context,
     required String updateUrl,
   }) {
-    return showDialog<void>(
+    return showGlassDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => PopScope(

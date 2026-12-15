@@ -18,6 +18,7 @@ abstract final class ReportCsv {
       'Amount',
       'Currency',
       'Note',
+      'Member',
     ],
     for (final entry in entries)
       [
@@ -30,6 +31,7 @@ abstract final class ReportCsv {
         MoneyParser.format(entry.transaction.amountMinor),
         entry.currencyCode,
         _text(entry.transaction.notes),
+        _text(entry.memberName),
       ],
   ]);
 
@@ -54,6 +56,7 @@ abstract final class ReportCsv {
     TransactionType.income => 'Income',
     TransactionType.expense => 'Expense',
     TransactionType.transfer => 'Transfer',
+    TransactionType.debt => 'Debt',
   };
 
   /// Text that the user typed. A spreadsheet would run text that starts like a

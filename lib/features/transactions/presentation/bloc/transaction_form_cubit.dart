@@ -1,3 +1,6 @@
+import 'package:finanace_tracker/features/family/presentation/member_field.dart';
+import 'package:finanace_tracker/features/family/domain/repositories/family_repository.dart';
+import 'package:finanace_tracker/features/family/domain/entities/family_member.dart';
 import 'package:finanace_tracker/features/income/domain/entities/income_source.dart';
 import 'package:finanace_tracker/features/income/domain/repositories/income_source_repository.dart';
 import 'package:finanace_tracker/core/result/result.dart';
@@ -20,6 +23,7 @@ typedef TransactionFormData = ({
   List<AccountBalance> balances,
   List<TransactionCategory> categories,
   List<IncomeSource> sources,
+  List<FamilyMember> members,
 });
 
 @injectable
@@ -29,6 +33,7 @@ class TransactionFormCubit extends LoadCubit<TransactionFormData> {
     this._getBalances,
     this._categories,
     this._sources,
+    this._family,
     @factoryParam this._id,
   ) : super(_transactions.changes);
 
@@ -36,6 +41,7 @@ class TransactionFormCubit extends LoadCubit<TransactionFormData> {
   final GetAccountBalances _getBalances;
   final CategoryRepository _categories;
   final IncomeSourceRepository _sources;
+  final FamilyRepository _family;
   final String? _id;
 
   @override
@@ -49,18 +55,22 @@ class TransactionFormCubit extends LoadCubit<TransactionFormData> {
 
     final sources = await _sources.getSources(includeInactive: true);
 
-    return switch ((entry, balances, categories, sources)) {
+    final members = await _family.getMembers(includeInactive: true);
+
+    return switch ((entry, balances, categories, sources, members)) {
       (
         Success(data: final entry),
         Success(data: final allBalances),
         Success(data: final categories),
         Success(data: final sources),
+        Success(data: final members),
       ) =>
-        _formData(entry, allBalances, categories, sources),
-      (FailureResult(:final failure), _, _, _) ||
-      (_, FailureResult(:final failure), _, _) ||
-      (_, _, FailureResult(:final failure), _) ||
-      (_, _, _, FailureResult(:final failure)) => Result.failure(failure),
+        _formData(entry, allBalances, categories, sources, members),
+      (FailureResult(:final failure), _, _, _, _) ||
+      (_, FailureResult(:final failure), _, _, _) ||
+      (_, _, FailureResult(:final failure), _, _) ||
+      (_, _, _, FailureResult(:final failure), _) ||
+      (_, _, _, _, FailureResult(:final failure)) => Result.failure(failure),
     };
   }
 
@@ -69,6 +79,7 @@ class TransactionFormCubit extends LoadCubit<TransactionFormData> {
     List<AccountBalance> allBalances,
     List<TransactionCategory> categories,
     List<IncomeSource> sources,
+    List<FamilyMember> members,
   ) {
     // Hidden ones stay available to the transaction that uses them.
     final balances = [
@@ -92,6 +103,7 @@ class TransactionFormCubit extends LoadCubit<TransactionFormData> {
           if (source.isActive || source.id == entry?.transaction.incomeSourceId)
             source,
       ],
+      members: members.selectable(entry?.transaction.memberId),
     ));
   }
 

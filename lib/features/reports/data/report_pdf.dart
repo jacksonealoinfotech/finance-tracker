@@ -30,12 +30,16 @@ Future<Uint8List> buildReportPdf(ReportPdfInput input) {
       ? Formatters.formatMonth(period.first.toDateTime())
       : '${period.first.year}';
 
-  List<Widget> categories(String title, TransactionType type, int total) {
-    final shares = report.categories(type);
+  List<Widget> shareTable(
+    String title,
+    String heading,
+    List<AmountShare> shares,
+    int total,
+  ) {
     if (shares.isEmpty) return const [];
     return _section(
       title,
-      const ['Category', 'Transactions', 'Share', 'Amount'],
+      [heading, 'Transactions', 'Share', 'Amount'],
       [
         for (final AmountShare(:name, :count, :amountMinor) in shares)
           [
@@ -108,14 +112,28 @@ Future<Uint8List> buildReportPdf(ReportPdfInput input) {
             widths: const [3, 3, 3, 3],
             rightAligned: const {1, 2, 3},
           ),
-        ...categories(
+        ...shareTable(
           'Expenses by category',
-          TransactionType.expense,
+          'Category',
+          report.categories(TransactionType.expense),
           report.expenseMinor,
         ),
-        ...categories(
+        ...shareTable(
           'Income by category',
-          TransactionType.income,
+          'Category',
+          report.categories(TransactionType.income),
+          report.incomeMinor,
+        ),
+        ...shareTable(
+          'Expenses by family member',
+          'Member',
+          report.members(TransactionType.expense),
+          report.expenseMinor,
+        ),
+        ...shareTable(
+          'Income by family member',
+          'Member',
+          report.members(TransactionType.income),
           report.incomeMinor,
         ),
         ..._section(
@@ -128,8 +146,14 @@ Future<Uint8List> buildReportPdf(ReportPdfInput input) {
                   entry.transaction.date.toDateTime(),
                   format: dateFormat,
                 ),
-                entry.transaction.description,
-                entry.categoryName ?? 'Transfer',
+                [
+                  entry.transaction.description,
+                  if (entry.memberName case final name?) '($name)',
+                ].join(' '),
+                entry.categoryName ??
+                    (entry.transaction.type == TransactionType.debt
+                        ? 'Debt'
+                        : 'Transfer'),
                 if (entry.toAccountName case final to?)
                   '${entry.accountName} to $to'
                 else
@@ -142,6 +166,9 @@ Future<Uint8List> buildReportPdf(ReportPdfInput input) {
                   TransactionType.transfer => money(
                     entry.transaction.amountMinor,
                   ),
+                  TransactionType.debt =>
+                    '${entry.transaction.signedAmountMinor < 0 ? '-' : '+'}'
+                        '${money(entry.transaction.amountMinor)}',
                 },
               ],
           ],

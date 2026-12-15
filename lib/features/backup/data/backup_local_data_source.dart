@@ -94,7 +94,8 @@ class BackupLocalDataSource {
             .where(
               (row) =>
                   row['deleted_at'] == null &&
-                  row['transfer_direction'] != 'in',
+                  (row['type'] != 'transfer' ||
+                      row['transfer_direction'] != 'in'),
             )
             .length,
         profile: profile,

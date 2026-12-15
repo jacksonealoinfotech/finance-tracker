@@ -3,6 +3,7 @@ import 'package:finanace_tracker/core/database/local_data_source.dart';
 import 'package:finanace_tracker/core/error/app_exception.dart';
 import 'package:finanace_tracker/core/utils/calendar_date.dart';
 import 'package:finanace_tracker/core/utils/page_request.dart';
+import 'package:finanace_tracker/features/family/domain/entities/family_member.dart';
 import 'package:finanace_tracker/features/transactions/data/models/transaction_model.dart';
 import 'package:finanace_tracker/features/transactions/domain/entities/finance_transaction.dart';
 import 'package:injectable/injectable.dart';
@@ -76,6 +77,11 @@ class TransactionLocalDataSource extends LocalDataSource<FinanceTransaction> {
     );
     add('t.category_id = ?', filter.categoryId);
     add('t.income_source_id = ?', filter.incomeSourceId);
+    if (filter.memberId == selfMemberId) {
+      conditions.add("t.member_id IS NULL AND t.type <> 'transfer'");
+    } else {
+      add('t.member_id = ?', filter.memberId);
+    }
     add('t.type = ?', filter.type?.code);
     add('t.transaction_date >= ?', filter.from?.toString());
     add('t.transaction_date <= ?', filter.to?.toString());
@@ -93,6 +99,7 @@ class TransactionLocalDataSource extends LocalDataSource<FinanceTransaction> {
         'c.name',
         'a.name',
         'other_account.name',
+        'member.name',
       ];
       add(
         '(${columns.map((name) => "$name LIKE ? ESCAPE '\\'").join(' OR ')})',
@@ -112,7 +119,7 @@ class TransactionLocalDataSource extends LocalDataSource<FinanceTransaction> {
     // Only the outgoing side, so that a transfer is one entry.
     final where = [
       't.deleted_at IS NULL',
-      "(t.transfer_direction IS NULL OR t.transfer_direction = 'out')",
+      "(t.type <> 'transfer' OR t.transfer_direction = 'out')",
       ...conditions,
     ].join(' AND ');
     final rows = await db.rawQuery(
@@ -123,11 +130,13 @@ class TransactionLocalDataSource extends LocalDataSource<FinanceTransaction> {
         c.color AS category_color,
         other_account.id AS to_account_id,
         other_account.name AS to_account_name,
-        source.name AS income_source_name
+        source.name AS income_source_name,
+        member.name AS member_name
       FROM transactions t
       JOIN accounts a ON a.id = t.account_id
       LEFT JOIN categories c ON c.id = t.category_id
       LEFT JOIN income_sources source ON source.id = t.income_source_id
+      LEFT JOIN family_members member ON member.id = t.member_id
       LEFT JOIN transactions other
         ON other.transfer_group_id = t.transfer_group_id AND other.id <> t.id
       LEFT JOIN accounts other_account ON other_account.id = other.account_id

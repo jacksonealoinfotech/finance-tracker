@@ -21,6 +21,8 @@ abstract final class TransactionModel {
           : TransferDirection.values.byCode(direction),
       incomeSourceId: row['income_source_id'] as String?,
       scheduleOccurrenceId: row['schedule_occurrence_id'] as String?,
+      memberId: row['member_id'] as String?,
+      debtId: row['debt_id'] as String?,
       notes: row['notes'] as String?,
       createdAt: DateTime.parse(row['created_at']! as String),
       updatedAt: DateTime.parse(row['updated_at']! as String),
@@ -37,6 +39,7 @@ abstract final class TransactionModel {
     toAccountId: row['to_account_id'] as String?,
     toAccountName: row['to_account_name'] as String?,
     incomeSourceName: row['income_source_name'] as String?,
+    memberName: row['member_name'] as String?,
   );
 
   static Row toRow(TransactionDraft draft) => {
@@ -47,6 +50,7 @@ abstract final class TransactionModel {
     'description': draft.description.trim(),
     'transaction_date': '${draft.date}',
     'income_source_id': draft.incomeSourceId,
+    'member_id': draft.memberId,
     'notes': optionalText(draft.notes),
   };
 

@@ -26,7 +26,8 @@ abstract interface class TransactionRepository {
   Future<Result<Transfer>> getTransfer(String groupId);
 
   /// Hides a transaction and removes it from all balances and totals. Deletes
-  /// both sides of a transfer, and makes a scheduled payment pending again.
+  /// both sides of a transfer, makes a scheduled payment pending again, and
+  /// removes a payment for borrowed money, so that it is owed again.
   Future<Result<void>> deleteTransaction(String id);
 
   Future<Result<TransactionEntry>> getTransaction(String id);

@@ -52,6 +52,7 @@ class RecurringScheduleDraft extends Equatable {
     required this.startDate,
     this.categoryId,
     this.incomeSourceId,
+    this.memberId,
     this.endDate,
     this.dueDay,
     this.expectedStartDay,
@@ -77,6 +78,10 @@ class RecurringScheduleDraft extends Equatable {
 
   /// Only for income.
   final String? incomeSourceId;
+
+  /// The family member that this belongs to; `null` for the user. The
+  /// resulting transactions get the same member.
+  final String? memberId;
   final ScheduleFrequency frequency;
   final CalendarDate startDate;
 
@@ -129,6 +134,7 @@ class RecurringScheduleDraft extends Equatable {
     accountId,
     categoryId,
     incomeSourceId,
+    memberId,
     frequency,
     startDate,
     endDate,
@@ -156,6 +162,7 @@ class RecurringSchedule extends RecurringScheduleDraft {
     required super.accountId,
     required super.categoryId,
     required super.incomeSourceId,
+    required super.memberId,
     required super.frequency,
     required super.startDate,
     required super.endDate,

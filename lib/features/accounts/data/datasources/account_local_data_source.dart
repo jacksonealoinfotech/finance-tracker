@@ -43,7 +43,11 @@ class AccountLocalDataSource extends LocalDataSource<Account> {
     final account = await getById(db, id);
     final rows = await db.rawQuery(
       '''
-      SELECT COALESCE(transfer_direction, type) AS kind,
+      SELECT CASE type
+          WHEN 'transfer' THEN transfer_direction
+          WHEN 'debt' THEN 'debt_' || transfer_direction
+          ELSE type
+        END AS kind,
         SUM(amount_minor) AS total
       FROM transactions
       WHERE account_id = ? AND deleted_at IS NULL
@@ -58,20 +62,27 @@ class AccountLocalDataSource extends LocalDataSource<Account> {
       expenseMinor: totals['expense'] ?? 0,
       transferInMinor: totals['in'] ?? 0,
       transferOutMinor: totals['out'] ?? 0,
+      borrowedMinor: totals['debt_in'] ?? 0,
+      repaidMinor: totals['debt_out'] ?? 0,
       isInUse: await isInUse(db, id),
     );
   }
 
+  /// Also changes the borrowed money, because it is paid from the accounts.
   Future<void> changeCurrency(
     DatabaseExecutor db, {
     required String from,
     required String to,
-  }) => db.update(
-    table,
-    {'currency_code': to, 'updated_at': utcTimestamp()},
-    where: 'currency_code = ?',
-    whereArgs: [from],
-  );
+  }) async {
+    for (final table in [table, Tables.debts]) {
+      await db.update(
+        table,
+        {'currency_code': to, 'updated_at': utcTimestamp()},
+        where: 'currency_code = ?',
+        whereArgs: [from],
+      );
+    }
+  }
 
   /// Whether any record has amounts in this account's currency.
   Future<bool> isInUse(DatabaseExecutor db, String id) async {

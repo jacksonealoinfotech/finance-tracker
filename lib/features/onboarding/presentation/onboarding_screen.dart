@@ -1,3 +1,5 @@
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
+import 'package:finanace_tracker/core/widgets/animations/app_animate.dart';
 import 'package:finanace_tracker/core/constants/app_durations.dart';
 import 'package:finanace_tracker/core/responsive/app_insets.dart';
 import 'package:finanace_tracker/core/responsive/app_radius.dart';
@@ -58,7 +60,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return GlassScaffold(
       body: SafeArea(
         child: Padding(
           padding: AppInsets.allMd,
@@ -137,13 +139,15 @@ class _OnboardingPage extends StatelessWidget {
       child: SingleChildScrollView(
         child: Column(
           children: [
-            CircleAvatar(
-              radius: 72,
-              backgroundColor: context.colors.primaryContainer,
-              child: Icon(
-                icon,
-                size: 72,
-                color: context.colors.onPrimaryContainer,
+            AppAnimate(
+              type: AnimationType.scale,
+              duration: AppDurations.slow,
+              curve: Curves.easeOutBack,
+              child: SizedBox.square(
+                dimension: 160,
+                child: GlassCard(
+                  child: Icon(icon, size: 80, color: context.colors.primary),
+                ),
               ),
             ),
             Gap.v32,

@@ -11,6 +11,10 @@ import 'package:finanace_tracker/features/budgets/data/datasources/budget_local_
 import 'package:finanace_tracker/features/budgets/data/repositories/budget_repository_impl.dart';
 import 'package:finanace_tracker/features/categories/data/datasources/category_local_data_source.dart';
 import 'package:finanace_tracker/features/categories/data/repositories/category_repository_impl.dart';
+import 'package:finanace_tracker/features/debts/data/datasources/debt_local_data_source.dart';
+import 'package:finanace_tracker/features/debts/data/repositories/debt_repository_impl.dart';
+import 'package:finanace_tracker/features/family/data/datasources/family_member_local_data_source.dart';
+import 'package:finanace_tracker/features/family/data/repositories/family_repository_impl.dart';
 import 'package:finanace_tracker/features/goals/data/datasources/savings_goal_local_data_source.dart';
 import 'package:finanace_tracker/features/goals/data/repositories/savings_goal_repository_impl.dart';
 import 'package:finanace_tracker/features/income/data/datasources/income_source_local_data_source.dart';
@@ -48,6 +52,7 @@ class TestDatabase {
   static const _transactions = TransactionLocalDataSource();
   static const _occurrences = OccurrenceLocalDataSource();
 
+  static const _debtPayments = DebtPaymentLocalDataSource();
   static const _schedules = RecurringScheduleLocalDataSource();
 
   late final _scheduleWriter = RecurringScheduleWriter(
@@ -70,6 +75,18 @@ class TestDatabase {
     _transactions,
     _accounts,
     _occurrences,
+    _debtPayments,
+  );
+  late final family = FamilyRepositoryImpl(
+    database,
+    const FamilyMemberLocalDataSource(),
+  );
+  late final debts = DebtRepositoryImpl(
+    database,
+    const DebtLocalDataSource(),
+    _debtPayments,
+    _transactions,
+    _accounts,
   );
   late final schedules = RecurringScheduleRepositoryImpl(
     database,

@@ -1,3 +1,6 @@
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
+import 'package:finanace_tracker/core/widgets/animations/animated_values.dart';
+import 'package:finanace_tracker/core/widgets/animations/press_scale.dart';
 import 'package:finanace_tracker/core/responsive/app_insets.dart';
 import 'package:finanace_tracker/core/responsive/app_radius.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
@@ -24,63 +27,79 @@ class SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = context.colors.onPrimary;
+    final foreground = context.gradients.onGradient;
 
     Widget figure(String label, String value, TextStyle? style) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: context.text.bodyMedium?.copyWith(color: foreground),
+          style: context.text.bodyMedium?.copyWith(
+            color: foreground.withValues(alpha: 0.85),
+          ),
         ),
         Gap.v4,
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
+          alignment: AlignmentDirectional.centerStart,
+          child: AnimatedText(
             value,
             style: style?.copyWith(
               color: foreground,
               fontWeight: FontWeight.bold,
+              // Digits of equal width, so that changes do not jump.
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),
       ],
     );
 
-    return Container(
-      width: double.infinity,
-      padding: AppInsets.allLg,
-      decoration: BoxDecoration(
-        gradient: context.gradients.primaryGradient,
-        borderRadius: AppRadius.borderLg,
-        boxShadow: context.shadows.medium,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          figure(label, value, context.text.headlineMedium),
-          if (stats.isNotEmpty) ...[
-            Gap.v24,
-            if (statsTitle case final title?) ...[
-              Text(
-                title,
-                style: context.text.labelLarge?.copyWith(color: foreground),
-              ),
-              Gap.v8,
-            ],
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final (index, stat) in stats.indexed) ...[
-                  if (index > 0) Gap.h16,
-                  Expanded(
-                    child: figure(stat.$1, stat.$2, context.text.titleMedium),
-                  ),
-                ],
+    return GradientPanel(
+      borderRadius: AppRadius.borderXl,
+      child: Padding(
+        padding: AppInsets.allLg,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            figure(label, value, context.text.headlineLarge),
+            if (stats.isNotEmpty) ...[
+              Gap.v24,
+              if (statsTitle case final title?) ...[
+                Text(
+                  title,
+                  style: context.text.labelLarge?.copyWith(color: foreground),
+                ),
+                Gap.v8,
               ],
-            ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: foreground.withValues(alpha: 0.12),
+                  borderRadius: AppRadius.borderLg,
+                  border: Border.all(color: foreground.withValues(alpha: 0.18)),
+                ),
+                child: Padding(
+                  padding: AppInsets.allSm,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final (index, stat) in stats.indexed) ...[
+                        if (index > 0) Gap.h12,
+                        Expanded(
+                          child: figure(
+                            stat.$1,
+                            stat.$2,
+                            context.text.titleMedium,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -115,8 +134,7 @@ class CardGroup extends StatelessWidget {
             actionText: actionText,
             onAction: onAction,
           ),
-        Card(
-          clipBehavior: Clip.antiAlias,
+        GlassCard(
           child: Column(
             children: [
               for (final (index, child) in children.indexed) ...[
@@ -131,7 +149,7 @@ class CardGroup extends StatelessWidget {
   }
 }
 
-/// Icon in a circle, on [color] or else the colour of the theme.
+/// Icon on a rounded square, on [color] or else the colour of the theme.
 class IconAvatar extends StatelessWidget {
   const IconAvatar({required this.icon, super.key, this.color, this.radius});
 
@@ -141,17 +159,31 @@ class IconAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: color,
-      foregroundColor: switch (color) {
-        null => null,
-        final color => switch (ThemeData.estimateBrightnessForColor(color)) {
-          Brightness.dark => Colors.white,
-          Brightness.light => Colors.black87,
-        },
-      },
-      child: icon == null ? null : Icon(icon, size: radius),
+    final radius = this.radius ?? 20;
+
+    return Container(
+      width: radius * 2,
+      height: radius * 2,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color ?? context.colors.primaryContainer,
+        borderRadius: BorderRadius.circular(radius * 0.7),
+      ),
+      child: icon == null
+          ? null
+          : Icon(
+              icon,
+              size: radius * 1.1,
+              color: switch (color) {
+                null => context.colors.onPrimaryContainer,
+                final color => switch (ThemeData.estimateBrightnessForColor(
+                  color,
+                )) {
+                  Brightness.dark => Colors.white,
+                  Brightness.light => Colors.black87,
+                },
+              },
+            ),
     );
   }
 }
@@ -172,7 +204,7 @@ class EntryTile extends StatelessWidget {
 
   final IconData icon;
 
-  /// Fills the circle behind the icon, e.g. with the colour of a category.
+  /// Fills the shape behind the icon, e.g. with the colour of a category.
   final Color? iconColor;
   final String title;
   final String? subtitle;
@@ -260,44 +292,46 @@ class ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: AppInsets.allMd,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, color: context.colors.primary),
-                  Gap.h12,
-                  Expanded(child: Text(title, style: context.text.titleMedium)),
-                  if (isWarning) ...[
-                    Icon(
-                      Icons.warning_amber_rounded,
-                      size: 20,
-                      color: context.colors.error,
+    return PressScale(
+      isEnabled: onTap != null,
+      child: GlassCard(
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: AppInsets.allMd,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    IconAvatar(icon: icon, radius: 18),
+                    Gap.h12,
+                    Expanded(
+                      child: Text(title, style: context.text.titleMedium),
                     ),
-                    Gap.h4,
+                    if (isWarning) ...[
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        size: 20,
+                        color: context.colors.error,
+                      ),
+                      Gap.h4,
+                    ],
+                    Text(
+                      '${(progress * 100).round()}%',
+                      style: context.text.titleSmall,
+                    ),
                   ],
-                  Text(
-                    '${(progress * 100).round()}%',
-                    style: context.text.titleSmall,
-                  ),
-                ],
-              ),
-              Gap.v12,
-              LinearProgressIndicator(
-                value: progress.clamp(0, 1),
-                minHeight: 8,
-                borderRadius: AppRadius.borderFull,
-                color: isWarning ? context.colors.error : null,
-              ),
-              Gap.v8,
-              Text(caption, style: context.text.bodySmall),
-            ],
+                ),
+                Gap.v12,
+                AnimatedBar(
+                  value: progress,
+                  color: isWarning ? context.colors.error : null,
+                ),
+                Gap.v8,
+                Text(caption, style: context.text.bodySmall),
+              ],
+            ),
           ),
         ),
       ),

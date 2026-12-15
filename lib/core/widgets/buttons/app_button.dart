@@ -144,7 +144,7 @@ class AppButton extends StatelessWidget {
         Size(AppSizes.minTouchTarget, height),
       ),
       shape: WidgetStateProperty.all(
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
   }

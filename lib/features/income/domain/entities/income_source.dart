@@ -36,6 +36,7 @@ class IncomeSourceDraft extends Equatable {
     this.description,
     this.defaultAmountMinor,
     this.accountId,
+    this.memberId,
   });
 
   final String name;
@@ -47,6 +48,9 @@ class IncomeSourceDraft extends Equatable {
   /// The account that this income usually goes to.
   final String? accountId;
 
+  /// The family member who earns this; `null` for the user.
+  final String? memberId;
+
   @override
   List<Object?> get props => [
     name,
@@ -54,6 +58,7 @@ class IncomeSourceDraft extends Equatable {
     description,
     defaultAmountMinor,
     accountId,
+    memberId,
   ];
 }
 
@@ -67,6 +72,7 @@ class IncomeSource extends IncomeSourceDraft {
     required this.isRecurring,
     required super.defaultAmountMinor,
     required super.accountId,
+    required super.memberId,
     required this.isActive,
     required this.createdAt,
     required this.updatedAt,

@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:finanace_tracker/features/debts/domain/repositories/debt_repository.dart';
+import 'package:finanace_tracker/features/debts/domain/entities/debt.dart';
 import 'package:finanace_tracker/core/notifications/notification_service.dart';
 import 'package:finanace_tracker/core/result/result.dart';
 import 'package:finanace_tracker/core/security/redacting_logger.dart';
@@ -16,7 +18,7 @@ import 'package:finanace_tracker/features/settings/domain/repositories/settings_
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:injectable/injectable.dart';
 
-/// One notification about a scheduled payment.
+/// One notification about a scheduled payment or borrowed money.
 class PaymentReminder extends Equatable {
   const PaymentReminder({
     required this.id,
@@ -48,7 +50,8 @@ class PaymentReminderService {
     this._schedules,
     this._settings,
     this._notifications,
-    this._logger, {
+    this._logger,
+    this._debts, {
     @ignoreParam this.now = DateTime.now,
   });
 
@@ -61,6 +64,7 @@ class PaymentReminderService {
   final SettingsRepository _settings;
   final NotificationService _notifications;
   final RedactingLogger _logger;
+  final DebtRepository _debts;
   final DateTime Function() now;
 
   late final _changes = ChangeSync(
@@ -87,15 +91,23 @@ class PaymentReminderService {
       page: const PageRequest(limit: 1000),
     );
 
-    switch ((settings, payments)) {
-      case (FailureResult(:final failure), _) ||
-          (_, FailureResult(:final failure)):
+    final debts = await _debts.getDebts(unpaidOnly: true);
+
+    switch ((settings, payments, debts)) {
+      case (FailureResult(:final failure), _, _) ||
+          (_, FailureResult(:final failure), _) ||
+          (_, _, FailureResult(:final failure)):
         _logger.error('Could not read reminders', failure);
-      case (Success(data: final settings), Success(data: final payments)):
+      case (
+        Success(data: final settings),
+        Success(data: final payments),
+        Success(data: final debts),
+      ):
         final reminders = plan(
           payments,
           settings.reminders,
           now,
+          debts: debts,
           time: settings.preferences.reminderTime,
           hideDetails: settings.security.hideNotificationDetails,
         );
@@ -121,6 +133,7 @@ class PaymentReminderService {
     List<DuePayment> payments,
     ReminderSettings settings,
     DateTime now, {
+    List<Debt> debts = const [],
     TimeOfDay time = AppPreferences.defaultReminderTime,
     bool hideDetails = false,
   }) {
@@ -132,6 +145,8 @@ class PaymentReminderService {
           ?_reminderFor(payment, now, time),
           ?_overdueReminderFor(payment, now, time),
         ],
+      if (settings.payments)
+        for (final debt in debts) ?_debtReminderFor(debt, now, time),
     ]..sort((a, b) => a.at.compareTo(b.at));
     return [
       for (final reminder in reminders.take(_maxReminders))
@@ -150,6 +165,33 @@ class PaymentReminderService {
 
   static DateTime _at(CalendarDate day, TimeOfDay time) =>
       DateTime(day.year, day.month, day.day, time.hour, time.minute);
+
+  /// On the day before the due date. After that it moves to the due date.
+  static PaymentReminder? _debtReminderFor(
+    Debt debt,
+    DateTime now,
+    TimeOfDay time,
+  ) {
+    final due = debt.dueDate;
+    if (due == null) return null;
+    for (final (days, day) in const [(1, 'tomorrow'), (0, 'today')]) {
+      final at = _at(due.addDays(-days), time);
+      if (!at.isAfter(now)) continue;
+
+      final amount = Formatters.formatCurrency(
+        debt.remainingMinor,
+        currency: AppCurrency.fromCode(debt.currencyCode),
+      );
+      return PaymentReminder(
+        id: int.parse(debt.id.substring(0, 7), radix: 16),
+        at: at,
+        title: 'Pay back ${debt.lenderName} $day',
+        body: '$amount is pending. Tap to record a payment.',
+        location: '/debts/${debt.id}',
+      );
+    }
+    return null;
+  }
 
   static PaymentReminder? _reminderFor(
     DuePayment payment,

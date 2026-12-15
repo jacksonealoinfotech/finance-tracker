@@ -1,3 +1,6 @@
+import 'package:finanace_tracker/features/family/presentation/member_field.dart';
+import 'package:finanace_tracker/features/family/domain/repositories/family_repository.dart';
+import 'package:finanace_tracker/features/family/domain/entities/family_member.dart';
 import 'package:finanace_tracker/core/notifications/notification_service.dart';
 import 'package:finanace_tracker/core/result/result.dart';
 import 'package:finanace_tracker/features/accounts/domain/entities/account.dart';
@@ -16,6 +19,7 @@ typedef ExpenseFormData = ({
   ExpensePlan? plan,
   List<Account> accounts,
   List<TransactionCategory> categories,
+  List<FamilyMember> members,
 });
 
 @injectable
@@ -24,6 +28,7 @@ class ExpenseFormCubit extends LoadCubit<ExpenseFormData> {
     this._schedules,
     this._accounts,
     this._categories,
+    this._family,
     this._notifications,
     @factoryParam this._id,
   ) : super(_schedules.changes);
@@ -31,6 +36,7 @@ class ExpenseFormCubit extends LoadCubit<ExpenseFormData> {
   final RecurringScheduleRepository _schedules;
   final AccountRepository _accounts;
   final CategoryRepository _categories;
+  final FamilyRepository _family;
   final NotificationService _notifications;
   final String? _id;
 
@@ -46,11 +52,14 @@ class ExpenseFormCubit extends LoadCubit<ExpenseFormData> {
       includeInactive: true,
     );
 
-    return switch ((plan, accounts, categories)) {
+    final members = await _family.getMembers(includeInactive: true);
+
+    return switch ((plan, accounts, categories, members)) {
       (
         Success(data: final plan),
         Success(data: final accounts),
         Success(data: final categories),
+        Success(data: final members),
       ) =>
         Result.success((
           plan: plan,
@@ -65,10 +74,12 @@ class ExpenseFormCubit extends LoadCubit<ExpenseFormData> {
                   category.id == plan?.transactionCategory.id)
                 category,
           ],
+          members: members.selectable(plan?.schedule.memberId),
         )),
-      (FailureResult(:final failure), _, _) ||
-      (_, FailureResult(:final failure), _) ||
-      (_, _, FailureResult(:final failure)) => Result.failure(failure),
+      (FailureResult(:final failure), _, _, _) ||
+      (_, FailureResult(:final failure), _, _) ||
+      (_, _, FailureResult(:final failure), _) ||
+      (_, _, _, FailureResult(:final failure)) => Result.failure(failure),
     };
   }
 

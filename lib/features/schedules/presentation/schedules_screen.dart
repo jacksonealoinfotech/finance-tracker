@@ -63,6 +63,12 @@ class SchedulesScreen extends StatelessWidget {
                     onTap: () => const EmiOverviewRoute().push<void>(context),
                   ),
                   EntryTile(
+                    icon: Icons.handshake_outlined,
+                    title: 'Borrowed money',
+                    subtitle: 'What you paid back and still owe',
+                    onTap: () => const DebtsRoute().push<void>(context),
+                  ),
+                  EntryTile(
                     icon: Icons.event_repeat_rounded,
                     title: 'Recurring expenses',
                     subtitle: 'Rent, bills and subscriptions',

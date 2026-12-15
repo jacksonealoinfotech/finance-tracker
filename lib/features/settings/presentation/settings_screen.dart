@@ -67,6 +67,16 @@ class SettingsScreen extends StatelessWidget {
                 title: 'Savings goals',
                 onTap: () => const GoalsRoute().push<void>(context),
               ),
+              EntryTile(
+                icon: Icons.handshake_outlined,
+                title: 'Borrowed money',
+                onTap: () => const DebtsRoute().push<void>(context),
+              ),
+              EntryTile(
+                icon: Icons.people_outline_rounded,
+                title: 'Family members',
+                onTap: () => const FamilyRoute().push<void>(context),
+              ),
             ],
           ),
           CardGroup(

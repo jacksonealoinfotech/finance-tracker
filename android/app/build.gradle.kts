@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.base.finanace_tracker"
+    namespace = "trienox.app.finora"
     // Needed by flutter_local_notifications.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
@@ -19,7 +19,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.base.finanace_tracker"
+        applicationId = "trienox.app.finora"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

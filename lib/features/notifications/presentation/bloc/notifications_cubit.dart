@@ -1,3 +1,5 @@
+import 'package:finanace_tracker/features/debts/domain/repositories/debt_repository.dart';
+import 'package:finanace_tracker/features/debts/domain/entities/debt.dart';
 import 'package:finanace_tracker/core/result/result.dart';
 import 'package:finanace_tracker/core/utils/app_currency.dart';
 import 'package:finanace_tracker/core/utils/calendar_date.dart';
@@ -15,21 +17,28 @@ typedef Reminders = ({
   CalendarDate today,
   List<DuePayment> payments,
   List<BudgetProgress> budgets,
+  List<Debt> debts,
 });
 
 /// Payments that need attention: due or overdue, or close enough to the due
 /// day for their reminder. Also this month's budgets that are close to their
-/// limit or over it.
+/// limit or over it, and borrowed money that has to be paid back soon.
 @injectable
 class NotificationsCubit extends LoadCubit<Reminders> {
-  NotificationsCubit(this._repository, this._budgets, this._profiles)
-    : super(_repository.changes);
+  NotificationsCubit(
+    this._repository,
+    this._budgets,
+    this._profiles,
+    this._debts,
+  ) : super(_repository.changes);
 
   static const _daysAhead = 31;
+  static const _debtDaysAhead = 7;
 
   final RecurringScheduleRepository _repository;
   final BudgetRepository _budgets;
   final ProfileRepository _profiles;
+  final DebtRepository _debts;
 
   @override
   Future<Result<Reminders>> fetch() async {
@@ -42,8 +51,14 @@ class NotificationsCubit extends LoadCubit<Reminders> {
       month: today,
       currencyCode: (_profiles.getProfile()?.currency ?? AppCurrency.inr).code,
     );
-    return switch ((payments, budgets)) {
-      (Success(data: final payments), Success(data: final budgets)) =>
+    final debts = await _debts.getDebts(unpaidOnly: true);
+    final lastDebtDay = today.addDays(_debtDaysAhead);
+    return switch ((payments, budgets, debts)) {
+      (
+        Success(data: final payments),
+        Success(data: final budgets),
+        Success(data: final debts),
+      ) =>
         Result.success((
           today: today,
           payments: [
@@ -54,9 +69,14 @@ class NotificationsCubit extends LoadCubit<Reminders> {
             for (final item in budgets)
               if (item.alerts.isNotEmpty) item,
           ],
+          debts: [
+            for (final debt in debts)
+              if (debt.dueDate case final date? when date <= lastDebtDay) debt,
+          ],
         )),
-      (FailureResult(:final failure), _) ||
-      (_, FailureResult(:final failure)) => Result.failure(failure),
+      (FailureResult(:final failure), _, _) ||
+      (_, FailureResult(:final failure), _) ||
+      (_, _, FailureResult(:final failure)) => Result.failure(failure),
     };
   }
 

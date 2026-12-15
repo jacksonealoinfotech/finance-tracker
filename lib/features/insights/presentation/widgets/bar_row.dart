@@ -1,5 +1,5 @@
+import 'package:finanace_tracker/core/widgets/animations/animated_values.dart';
 import 'package:finanace_tracker/core/responsive/app_insets.dart';
-import 'package:finanace_tracker/core/responsive/app_radius.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
 import 'package:flutter/material.dart';
@@ -44,13 +44,7 @@ class BarRow extends StatelessWidget {
             Gap.v8,
             // The text above already says the same.
             ExcludeSemantics(
-              child: LinearProgressIndicator(
-                value: fraction.clamp(0, 1),
-                minHeight: 8,
-                borderRadius: AppRadius.borderXs,
-                color: color,
-                backgroundColor: context.colors.surfaceContainerHighest,
-              ),
+              child: AnimatedBar(value: fraction, color: color),
             ),
             if (caption case final caption?) ...[
               Gap.v8,

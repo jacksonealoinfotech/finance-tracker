@@ -1,10 +1,9 @@
+import 'package:finanace_tracker/core/theme/app_glass.dart';
 import 'package:finanace_tracker/core/theme/color_scheme_builder.dart';
 import 'package:finanace_tracker/core/theme/theme_extensions.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-// import 'package:google_fonts/google_fonts.dart';
 
 /// Central theme provider building complete Material 3 Light and Dark configurations.
 abstract final class AppTheme {
@@ -14,6 +13,7 @@ abstract final class AppTheme {
     semanticColors: SemanticColors.light,
     gradients: AppGradients.light,
     shadows: AppShadows.light,
+    glass: AppGlass.light,
   );
 
   /// Dark theme definition.
@@ -22,6 +22,7 @@ abstract final class AppTheme {
     semanticColors: SemanticColors.dark,
     gradients: AppGradients.dark,
     shadows: AppShadows.dark,
+    glass: AppGlass.dark,
   );
 
   static ThemeData _buildTheme({
@@ -29,6 +30,7 @@ abstract final class AppTheme {
     required SemanticColors semanticColors,
     required AppGradients gradients,
     required AppShadows shadows,
+    required AppGlass glass,
   }) {
     final isDark = colorScheme.brightness == Brightness.dark;
 
@@ -37,8 +39,29 @@ abstract final class AppTheme {
       bodyColor: colorScheme.onSurface,
       displayColor: colorScheme.onSurface,
     );
-    // final textTheme = GoogleFonts.interTextTheme(baseTextTheme);
-    final textTheme = baseTextTheme;
+    final textTheme = baseTextTheme.copyWith(
+      headlineLarge: baseTextTheme.headlineLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+      ),
+      headlineMedium: baseTextTheme.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+      ),
+      headlineSmall: baseTextTheme.headlineSmall?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
+      ),
+      titleLarge: baseTextTheme.titleLarge?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
+      titleMedium: baseTextTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
+      titleSmall: baseTextTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -46,25 +69,31 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
       textTheme: textTheme,
-      extensions: [semanticColors, gradients, shadows],
+      extensions: [semanticColors, gradients, shadows, glass],
 
       // Page Transitions (Android 14+ Predictive Back supported via AndroidManifest flag)
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
           TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.windows: ZoomPageTransitionsBuilder(),
-          TargetPlatform.linux: ZoomPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
         },
       ),
 
       // App Bar
       appBarTheme: AppBarTheme(
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        backgroundColor: colorScheme.surface,
+        // Clear at the top of a page, so that the backdrop shows.
+        backgroundColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.scrolledUnder)
+              ? glass.panel
+              : Colors.transparent,
+        ),
+        titleTextStyle: textTheme.titleLarge?.copyWith(fontSize: 20),
         foregroundColor: colorScheme.onSurface,
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
@@ -82,7 +111,7 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 48), // 48dp minimum accessible tap target
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         ),
@@ -93,7 +122,7 @@ abstract final class AppTheme {
           minimumSize: const Size(48, 48),
           elevation: 1,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         ),
@@ -103,7 +132,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           side: BorderSide(color: colorScheme.outline),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -114,7 +143,7 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           minimumSize: const Size(48, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
@@ -123,29 +152,29 @@ abstract final class AppTheme {
       // Input Decoration (Text Fields)
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        fillColor: glass.fillTop,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: colorScheme.outlineVariant),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: colorScheme.outlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: colorScheme.primary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: colorScheme.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: colorScheme.error, width: 2),
         ),
       ),
@@ -154,20 +183,18 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-          ),
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: glass.edgeBottom),
         ),
-        color: colorScheme.surfaceContainerLow,
+        color: glass.fillTop,
         margin: EdgeInsets.zero,
       ),
 
       // Dialog
       dialogTheme: DialogThemeData(
         elevation: 3,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        backgroundColor: colorScheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        backgroundColor: glass.sheet,
       ),
 
       // Bottom Sheet
@@ -182,14 +209,18 @@ abstract final class AppTheme {
 
       // Navigation Bar (Bottom)
       navigationBarTheme: NavigationBarThemeData(
-        elevation: 1,
-        backgroundColor: colorScheme.surfaceContainer,
-        indicatorColor: colorScheme.secondaryContainer,
+        elevation: 0,
+        height: 68,
+        // The glass panel behind it has the colour.
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: colorScheme.primaryContainer,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         // Compact labels, so that five tabs fit on a narrow phone.
         labelTextStyle: WidgetStatePropertyAll(
           TextStyle(
             fontSize: 11,
+            letterSpacing: 0,
             fontWeight: FontWeight.w500,
             color: colorScheme.onSurface,
           ),
@@ -198,21 +229,23 @@ abstract final class AppTheme {
 
       // Navigation Rail & Drawer
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: colorScheme.surface,
-        indicatorColor: colorScheme.secondaryContainer,
+        backgroundColor: Colors.transparent,
+        indicatorColor: colorScheme.primaryContainer,
       ),
       navigationDrawerTheme: NavigationDrawerThemeData(
-        backgroundColor: colorScheme.surfaceContainerLow,
-        indicatorColor: colorScheme.secondaryContainer,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        indicatorColor: colorScheme.primaryContainer,
       ),
 
       // SnackBar
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         backgroundColor: isDark
             ? colorScheme.surfaceContainerHighest
-            : const Color(0xFF323232),
+            : const Color(0xFF16302F),
         contentTextStyle: TextStyle(
           color: isDark ? colorScheme.onSurface : Colors.white,
         ),
@@ -220,15 +253,29 @@ abstract final class AppTheme {
 
       // Chip
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: const StadiumBorder(),
         side: BorderSide(color: colorScheme.outlineVariant),
+        backgroundColor: glass.fillTop,
+        selectedColor: colorScheme.primaryContainer,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      ),
+
+      // Floating Button
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        elevation: 3,
+        highlightElevation: 1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
 
       // Segmented Button
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          selectedBackgroundColor: colorScheme.secondaryContainer,
-          selectedForegroundColor: colorScheme.onSecondaryContainer,
+          backgroundColor: glass.fillTop,
+          side: BorderSide(color: colorScheme.outlineVariant),
+          selectedBackgroundColor: colorScheme.primaryContainer,
+          selectedForegroundColor: colorScheme.onPrimaryContainer,
         ),
       ),
 

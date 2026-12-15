@@ -10,6 +10,9 @@ abstract final class Tables {
   static const budgetAlerts = 'budget_alerts';
   static const savingsGoals = 'savings_goals';
   static const savingsContributions = 'savings_contributions';
+  static const familyMembers = 'family_members';
+  static const debts = 'debts';
+  static const debtPayments = 'debt_payments';
   static const appSettings = 'app_settings';
 
   static const List<String> all = [
@@ -23,6 +26,9 @@ abstract final class Tables {
     budgets,
     savingsGoals,
     savingsContributions,
+    familyMembers,
+    debtPayments,
+    debts,
     appSettings,
   ];
 }

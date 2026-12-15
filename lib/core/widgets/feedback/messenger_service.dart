@@ -24,7 +24,18 @@ abstract final class MessengerService {
     state.hideCurrentSnackBar();
     state.showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Row(
+          children: [
+            Icon(
+              isError
+                  ? Icons.error_outline_rounded
+                  : Icons.check_circle_outline_rounded,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message)),
+          ],
+        ),
         duration: duration,
         action: action,
         // Otherwise a message with an action never goes away.

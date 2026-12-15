@@ -145,11 +145,11 @@ void main() {
 
     final march = await report(ReportKind.monthly, today);
     expect(await csv(march, ReportFormat.transactionsCsv), [
-      'Date,Type,Title,Category,Account,To account,Amount,Currency,Note',
-      "2026-03-01,Expense,'=1+1,Food,Bank,,1.00,INR,'@x",
-      '2026-03-02,Expense,"Dinner ""Taj""",Food,Bank,,1250.50,INR,"a\nb"',
-      '2026-03-04,Expense,चाय ☕,Food,Bank,,4.00,INR,',
-      '2026-03-05,Transfer,Transfer,,Bank,"Cash, home",50.00,INR,',
+      'Date,Type,Title,Category,Account,To account,Amount,Currency,Note,Member',
+      "2026-03-01,Expense,'=1+1,Food,Bank,,1.00,INR,'@x,",
+      '2026-03-02,Expense,"Dinner ""Taj""",Food,Bank,,1250.50,INR,"a\nb",',
+      '2026-03-04,Expense,चाय ☕,Food,Bank,,4.00,INR,,',
+      '2026-03-05,Transfer,Transfer,,Bank,"Cash, home",50.00,INR,,',
     ]);
     final file = await reports
         .createFile(march, ReportFormat.transactionsCsv)

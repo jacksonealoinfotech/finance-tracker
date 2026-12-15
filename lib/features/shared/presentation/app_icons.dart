@@ -43,6 +43,8 @@ const Map<String, IconData> appIcons = {
   'tax': Icons.gavel_rounded,
   'charity': Icons.volunteer_activism_outlined,
   'other': Icons.category_outlined,
+  'person': Icons.person_outline_rounded,
+  'debt': Icons.handshake_outlined,
   'alert': Icons.notifications_active_outlined,
 };
 

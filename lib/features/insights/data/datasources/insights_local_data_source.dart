@@ -38,19 +38,21 @@ class InsightsLocalDataSource {
       SELECT t.transaction_date, t.type,
         c.id AS category_id, c.name AS category_name, c.icon,
         s.name AS source_name,
+        m.id AS member_id, m.name AS member_name,
         t.schedule_occurrence_id IS NOT NULL AS is_scheduled,
         SUM(t.amount_minor) AS total, COUNT(*) AS number
       FROM transactions t
       JOIN accounts a ON a.id = t.account_id
       JOIN categories c ON c.id = t.category_id
       LEFT JOIN income_sources s ON s.id = t.income_source_id
+      LEFT JOIN family_members m ON m.id = t.member_id
       WHERE t.deleted_at IS NULL
         AND t.type IN ('income', 'expense')
         AND t.transaction_date BETWEEN ? AND ?
         AND a.currency_code = ?
       GROUP BY t.transaction_date, t.type, c.id, c.name, c.icon,
-        s.id, s.name, t.schedule_occurrence_id IS NOT NULL
-      ORDER BY t.transaction_date, c.name, s.name
+        s.id, s.name, m.id, m.name, t.schedule_occurrence_id IS NOT NULL
+      ORDER BY t.transaction_date, c.name, s.name, m.name
       ''',
       ['$from', '$to', currencyCode],
     );
@@ -66,6 +68,8 @@ class InsightsLocalDataSource {
           isScheduled: row['is_scheduled'] == 1,
           amountMinor: row['total']! as int,
           count: row['number']! as int,
+          memberId: row['member_id'] as String?,
+          memberName: row['member_name'] as String?,
         ),
     ];
   }

@@ -183,6 +183,38 @@ void main() {
         'transfer_direction': direction,
       });
     }
+    await txn.insert(Tables.familyMembers, {
+      'id': 'm1',
+      'name': 'Mom',
+      'relation': 'mother',
+      ...stamps,
+    });
+    await txn.insert(Tables.debts, {
+      'id': 'd1',
+      'lender_name': 'Ravi',
+      'amount_minor': 500,
+      'currency_code': 'INR',
+      'borrowed_date': '2026-01-01',
+      'member_id': 'm1',
+      ...stamps,
+    });
+    await txn.insert(Tables.transactions, {
+      ...transaction,
+      'id': 't5',
+      'account_id': 'a1',
+      'type': 'debt',
+      'transfer_direction': 'out',
+      'debt_id': 'd1',
+      'member_id': 'm1',
+    });
+    await txn.insert(Tables.debtPayments, {
+      'id': 'q1',
+      'debt_id': 'd1',
+      'amount_minor': 100,
+      'payment_date': '2026-01-10',
+      'transaction_id': 't5',
+      'created_at': 'now',
+    });
     await txn.insert(Tables.budgets, {
       'id': 'b1',
       'name': 'Food',
@@ -255,7 +287,7 @@ void main() {
 
     final summary = await backups.inspect(backup.bytes).value;
     expect(summary.accountCount, 2);
-    expect(summary.transactionCount, 2);
+    expect(summary.transactionCount, 3);
     expect(summary.createdAt, backup.createdAt.toUtc());
 
     final ravi = profiles.profile;

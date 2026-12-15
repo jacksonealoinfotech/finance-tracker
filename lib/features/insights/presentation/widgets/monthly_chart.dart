@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
+import 'package:finanace_tracker/core/widgets/animations/animated_values.dart';
 import 'package:finanace_tracker/core/responsive/app_insets.dart';
 import 'package:finanace_tracker/core/responsive/app_radius.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
@@ -33,13 +35,16 @@ class MonthlyChart extends StatelessWidget {
     String money(int amount) =>
         context.money(amount, currencyCode: currencyCode);
 
-    Widget bar(int amount, Color color) => Container(
-      width: 12,
-      height: _height * amount / highest,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppRadius.xs),
+    Widget bar(int amount, Color color) => AnimatedValue(
+      value: amount / highest,
+      builder: (_, share) => Container(
+        width: 12,
+        height: _height * share,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xs),
+          ),
         ),
       ),
     );
@@ -53,7 +58,7 @@ class MonthlyChart extends StatelessWidget {
       ],
     );
 
-    return Card(
+    return GlassCard(
       child: Padding(
         padding: AppInsets.allMd,
         child: Column(

@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/core/widgets/glass/glass_dialog.dart';
 import 'package:finanace_tracker/core/result/result.dart';
 import 'package:finanace_tracker/core/utils/app_currency.dart';
 import 'package:finanace_tracker/core/widgets/feedback/messenger_service.dart';
@@ -57,7 +58,7 @@ Future<bool?> _askAboutAccounts(
   required AppCurrency to,
 }) {
   final accounts = count == 1 ? '1 account' : '$count accounts';
-  return showDialog<bool>(
+  return showGlassDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text('Change to ${to.label}?'),

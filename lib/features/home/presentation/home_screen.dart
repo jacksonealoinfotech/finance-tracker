@@ -1,3 +1,6 @@
+import 'package:finanace_tracker/features/debts/presentation/debt_tile.dart';
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
+import 'package:finanace_tracker/core/widgets/animations/press_scale.dart';
 import 'package:finanace_tracker/core/di/injection.dart';
 import 'package:finanace_tracker/core/responsive/app_insets.dart';
 import 'package:finanace_tracker/core/responsive/app_radius.dart';
@@ -129,6 +132,16 @@ class _DashboardState extends State<_Dashboard> {
               totals: summary.expenses,
               currencyCode: summary.currencyCode,
             ),
+        if (data.debts.isNotEmpty)
+          CardGroup(
+            title: 'Borrowed money',
+            subtitle: 'Still to pay back',
+            actionText: 'See all',
+            onAction: () => const DebtsRoute().push<void>(context),
+            children: [
+              for (final debt in data.debts.take(3)) DebtTile(debt: debt),
+            ],
+          ),
         CardGroup(
           title: 'Upcoming payments',
           subtitle: 'Next ${HomeCubit.daysAhead} days',
@@ -177,45 +190,68 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget action(IconData icon, String label, VoidCallback onTap) => Expanded(
-      child: InkWell(
-        borderRadius: AppRadius.borderMd,
-        onTap: onTap,
-        child: Padding(
-          padding: AppInsets.vXs,
-          child: Column(
-            children: [
-              CircleAvatar(radius: 24, child: Icon(icon)),
-              Gap.v8,
-              Text(label, style: context.text.labelMedium),
-            ],
+      child: PressScale(
+        scale: 0.93,
+        child: InkWell(
+          borderRadius: AppRadius.borderLg,
+          onTap: onTap,
+          child: Padding(
+            padding: AppInsets.vSm,
+            child: Column(
+              children: [
+                IconAvatar(icon: icon, radius: 22),
+                Gap.v8,
+                Text(label, style: context.text.labelMedium),
+              ],
+            ),
           ),
         ),
       ),
     );
 
-    return Row(
-      children: [
-        action(
-          Icons.swap_horiz_rounded,
-          'Transfer',
-          () => const TransferRoute().push<void>(context),
-        ),
-        action(
-          Icons.account_balance_wallet_outlined,
-          'Accounts',
-          () => const AccountsRoute().push<void>(context),
-        ),
-        action(
-          Icons.pie_chart_outline_rounded,
-          'Budgets',
-          () => const BudgetsRoute().push<void>(context),
-        ),
-        action(
-          Icons.savings_outlined,
-          'Goals',
-          () => const GoalsRoute().push<void>(context),
-        ),
-      ],
+    return GlassCard(
+      child: Column(
+        children: [
+          Row(
+            children: [
+              action(
+                Icons.swap_horiz_rounded,
+                'Transfer',
+                () => const TransferRoute().push<void>(context),
+              ),
+              action(
+                Icons.account_balance_wallet_outlined,
+                'Accounts',
+                () => const AccountsRoute().push<void>(context),
+              ),
+              action(
+                Icons.pie_chart_outline_rounded,
+                'Budgets',
+                () => const BudgetsRoute().push<void>(context),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              action(
+                Icons.savings_outlined,
+                'Goals',
+                () => const GoalsRoute().push<void>(context),
+              ),
+              action(
+                Icons.handshake_outlined,
+                'Borrowed',
+                () => const DebtsRoute().push<void>(context),
+              ),
+              action(
+                Icons.people_outline_rounded,
+                'Family',
+                () => const FamilyRoute().push<void>(context),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

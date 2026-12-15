@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/features/family/presentation/member_field.dart';
 import 'package:finanace_tracker/core/di/injection.dart';
 import 'package:finanace_tracker/core/result/result.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
@@ -66,6 +67,7 @@ class _EmiFormState extends State<_EmiForm> {
     text: '${_original?.installmentsPaidBefore ?? 0}',
   );
   late String? _accountId = _original?.accountId ?? _onlyAccountId;
+  late String? _memberId = _original?.memberId;
   late CalendarDate _startDate = _original?.startDate ?? CalendarDate.today();
   late int? _reminderDays = switch (_original) {
     null => 1,
@@ -100,6 +102,7 @@ class _EmiFormState extends State<_EmiForm> {
       category: ScheduleCategory.emi,
       amountMinor: MoneyParser.tryParse(_amount.text)!,
       accountId: _accountId!,
+      memberId: _memberId,
       categoryId: _original?.categoryId,
       frequency: _original?.frequency ?? ScheduleFrequency.monthly,
       intervalCount: _original?.intervalCount ?? 1,
@@ -135,6 +138,13 @@ class _EmiFormState extends State<_EmiForm> {
           value: _accountId,
           onChanged: (id) => setState(() => _accountId = id),
         ),
+        if (widget.data.members.isNotEmpty)
+          MemberField(
+            label: 'Whose expense',
+            members: widget.data.members,
+            value: _memberId,
+            onChanged: (id) => _memberId = id,
+          ),
         CountField(
           label: 'Total installments',
           controller: _total,

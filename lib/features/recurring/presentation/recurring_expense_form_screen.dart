@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/features/family/presentation/member_field.dart';
 import 'package:finanace_tracker/core/database/seed_data.dart';
 import 'package:finanace_tracker/core/di/injection.dart';
 import 'package:finanace_tracker/core/result/result.dart';
@@ -67,6 +68,7 @@ class _RecurringExpenseFormState extends State<_RecurringExpenseForm> {
   );
   late String? _categoryId = widget.data.plan?.transactionCategory.id;
   late String? _accountId = _original?.accountId ?? _onlyAccountId;
+  late String? _memberId = _original?.memberId;
   late _Repeat _repeat = (
     _original?.frequency ?? ScheduleFrequency.monthly,
     _original?.intervalCount ?? 1,
@@ -119,6 +121,7 @@ class _RecurringExpenseFormState extends State<_RecurringExpenseForm> {
         categoryId: _categoryId,
         amountMinor: MoneyParser.tryParse(_amount.text)!,
         accountId: _accountId!,
+        memberId: _memberId,
         frequency: frequency,
         intervalCount: interval,
         startDate: _startDate,
@@ -166,6 +169,13 @@ class _RecurringExpenseFormState extends State<_RecurringExpenseForm> {
           value: _accountId,
           onChanged: (id) => setState(() => _accountId = id),
         ),
+        if (widget.data.members.isNotEmpty)
+          MemberField(
+            label: 'Whose expense',
+            members: widget.data.members,
+            value: _memberId,
+            onChanged: (id) => _memberId = id,
+          ),
         if (_hasPayments)
           Text(
             'How often it repeats and the due date cannot change, because you '

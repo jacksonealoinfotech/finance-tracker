@@ -60,7 +60,9 @@ class _AppFormState extends State<AppForm> {
       key: _formKey,
       // Not a ListView: that drops off-screen fields from validation.
       child: SingleChildScrollView(
-        padding: AppInsets.allMd,
+        padding: AppInsets.allMd.copyWith(
+          bottom: AppSpacing.md + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -244,6 +246,7 @@ class ChoiceField extends StatelessWidget {
     return DropdownButtonFormField<String>(
       initialValue: options.contains(initialValue) ? initialValue : null,
       isExpanded: true,
+      borderRadius: AppRadius.borderLg,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),
@@ -320,7 +323,7 @@ class _DateFieldState extends State<DateField> {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: AppRadius.borderMd,
+      borderRadius: AppRadius.borderLg,
       onTap: _pick,
       child: InputDecorator(
         decoration: InputDecoration(

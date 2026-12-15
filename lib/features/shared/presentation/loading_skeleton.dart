@@ -19,7 +19,7 @@ class LoadingSkeleton extends StatelessWidget {
           AppShimmer.box(
             width: double.infinity,
             height: 140,
-            borderRadius: AppRadius.lg,
+            borderRadius: AppRadius.xl,
           ),
           Gap.v24,
           for (var i = 0; i < 4; i++) ...[

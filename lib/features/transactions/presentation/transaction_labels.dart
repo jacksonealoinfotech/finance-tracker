@@ -5,5 +5,6 @@ extension TransactionTypeLabel on TransactionType {
     TransactionType.income => 'Income',
     TransactionType.expense => 'Expense',
     TransactionType.transfer => 'Transfer',
+    TransactionType.debt => 'Debt',
   };
 }

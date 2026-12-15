@@ -4,7 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:finanace_tracker/core/utils/calendar_date.dart';
 import 'package:finanace_tracker/features/transactions/domain/entities/finance_transaction.dart';
 
-/// Income or expenses of one day that share a category and source.
+/// Income or expenses of one day that share a category, source and member.
 class DailyRecord extends Equatable {
   const DailyRecord({
     required this.date,
@@ -16,6 +16,8 @@ class DailyRecord extends Equatable {
     required this.isScheduled,
     required this.amountMinor,
     required this.count,
+    this.memberId,
+    this.memberName,
   });
 
   final CalendarDate date;
@@ -36,6 +38,10 @@ class DailyRecord extends Equatable {
   /// How many transactions this adds up.
   final int count;
 
+  /// The family member; `null` for the user.
+  final String? memberId;
+  final String? memberName;
+
   @override
   List<Object?> get props => [
     date,
@@ -47,6 +53,8 @@ class DailyRecord extends Equatable {
     isScheduled,
     amountMinor,
     count,
+    memberId,
+    memberName,
   ];
 }
 

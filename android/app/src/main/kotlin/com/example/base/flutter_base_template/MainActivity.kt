@@ -1,4 +1,4 @@
-package com.example.base.finanace_tracker
+package trienox.app.finora
 
 import android.os.Build
 import android.view.WindowManager

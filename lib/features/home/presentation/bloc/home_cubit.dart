@@ -1,3 +1,5 @@
+import 'package:finanace_tracker/features/debts/domain/repositories/debt_repository.dart';
+import 'package:finanace_tracker/features/debts/domain/entities/debt.dart';
 import 'package:finanace_tracker/features/schedules/domain/entities/recurring_schedule.dart';
 import 'package:finanace_tracker/core/result/result.dart';
 import 'package:finanace_tracker/core/usecases/usecase.dart';
@@ -25,11 +27,14 @@ typedef HomeData = ({
   List<DuePayment> incomeToConfirm,
   List<DuePayment> payments,
   List<TransactionEntry> recent,
+
+  /// Borrowed money that is not fully paid back, earliest due date first.
+  List<Debt> debts,
 });
 
 @injectable
 class HomeCubit extends LoadCubit<HomeData> {
-  HomeCubit(this._transactions, this._schedules, this._getBalances)
+  HomeCubit(this._transactions, this._schedules, this._getBalances, this._debts)
     : super(_transactions.changes);
 
   /// How far ahead payments are shown.
@@ -39,6 +44,7 @@ class HomeCubit extends LoadCubit<HomeData> {
   final TransactionRepository _transactions;
   final RecurringScheduleRepository _schedules;
   final GetAccountBalances _getBalances;
+  final DebtRepository _debts;
 
   /// Brings the payments up to date for today, then reloads.
   Future<void> refresh() async {
@@ -63,18 +69,21 @@ class HomeCubit extends LoadCubit<HomeData> {
       page: page,
     );
     final recent = await _transactions.getTransactions(page: page);
+    final debts = await _debts.getDebts(unpaidOnly: true);
 
-    switch ((accounts, income, payments, recent)) {
-      case (FailureResult(:final failure), _, _, _) ||
-          (_, FailureResult(:final failure), _, _) ||
-          (_, _, FailureResult(:final failure), _) ||
-          (_, _, _, FailureResult(:final failure)):
+    switch ((accounts, income, payments, recent, debts)) {
+      case (FailureResult(:final failure), _, _, _, _) ||
+          (_, FailureResult(:final failure), _, _, _) ||
+          (_, _, FailureResult(:final failure), _, _) ||
+          (_, _, _, FailureResult(:final failure), _) ||
+          (_, _, _, _, FailureResult(:final failure)):
         return Result.failure(failure);
       case (
         Success(data: final accounts),
         Success(data: final income),
         Success(data: final payments),
         Success(data: final recent),
+        Success(data: final debts),
       ):
         final summaries = <CurrencySummary>[];
         for (final MapEntry(key: currencyCode, value: balance)
@@ -92,6 +101,7 @@ class HomeCubit extends LoadCubit<HomeData> {
           incomeToConfirm: income,
           payments: payments,
           recent: recent,
+          debts: debts,
         ));
     }
   }

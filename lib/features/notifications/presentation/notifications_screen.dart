@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/features/debts/presentation/debt_tile.dart';
 import 'package:finanace_tracker/core/di/injection.dart';
 import 'package:finanace_tracker/core/router/app_routes.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
@@ -32,7 +33,10 @@ class NotificationsScreen extends StatelessWidget {
       body: BlocProvider<NotificationsCubit>(
         create: (_) => getIt<NotificationsCubit>(),
         child: LoadView<NotificationsCubit, Reminders>(
-          builder: (_, data) => data.payments.isEmpty && data.budgets.isEmpty
+          builder: (_, data) =>
+              data.payments.isEmpty &&
+                  data.budgets.isEmpty &&
+                  data.debts.isEmpty
               ? const EmptyView(
                   icon: Icons.notifications_none_rounded,
                   title: 'You are all caught up',
@@ -49,6 +53,14 @@ class NotificationsScreen extends StatelessWidget {
                         children: [
                           for (final payment in data.payments)
                             DuePaymentTile(payment: payment, today: data.today),
+                        ],
+                      ),
+                    if (data.debts.isNotEmpty)
+                      CardGroup(
+                        title: 'Borrowed money',
+                        subtitle: 'To pay back soon',
+                        children: [
+                          for (final debt in data.debts) DebtTile(debt: debt),
                         ],
                       ),
                     if (data.budgets.isNotEmpty)

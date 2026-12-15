@@ -1,3 +1,5 @@
+import 'package:finanace_tracker/features/family/presentation/bloc/members_cubit.dart';
+import 'package:finanace_tracker/features/family/domain/entities/family_member.dart';
 import 'package:finanace_tracker/core/di/injection.dart';
 import 'package:finanace_tracker/core/router/app_routes.dart';
 import 'package:finanace_tracker/core/widgets/views/state_views.dart';
@@ -33,14 +35,22 @@ class TransactionsScreen extends StatelessWidget {
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add'),
       ),
-      body: BlocProvider<TransactionListCubit>(
-        create: (_) => getIt<TransactionListCubit>(),
+      body: MultiBlocProvider(
+        providers: [
+          BlocProvider<TransactionListCubit>(
+            create: (_) => getIt<TransactionListCubit>(),
+          ),
+          BlocProvider<MembersCubit>(create: (_) => getIt<MembersCubit>()),
+        ],
         child: LoadView<TransactionListCubit, TransactionList>(
           builder: (context, list) {
             final type = list.filter.type;
-            void show(TransactionType? type) => context
+            final memberId = list.filter.memberId;
+            final members =
+                context.watch<MembersCubit>().state?.getOrNull() ?? const [];
+            void show(TransactionType? type, String? memberId) => context
                 .read<TransactionListCubit>()
-                .setFilter(TransactionFilter(type: type));
+                .setFilter(TransactionFilter(type: type, memberId: memberId));
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,17 +62,29 @@ class TransactionsScreen extends StatelessWidget {
                       (option, option.label),
                   ],
                   selected: type,
-                  onSelected: show,
+                  onSelected: (type) => show(type, memberId),
                 ),
+                if (members.isNotEmpty)
+                  FilterChips<String?>(
+                    options: [
+                      (null, 'Everyone'),
+                      (selfMemberId, selfMemberName),
+                      for (final member in members) (member.id, member.name),
+                    ],
+                    selected: memberId,
+                    onSelected: (memberId) => show(type, memberId),
+                  ),
                 Expanded(
                   child: list.entries.isEmpty
                       ? SingleChildScrollView(
                           child: EmptyView(
                             icon: Icons.receipt_long_outlined,
-                            title: type == null
+                            title: type == null && memberId == null
                                 ? 'No transactions yet'
                                 : 'Nothing here yet',
-                            message: type == null
+                            message: memberId != null
+                                ? 'No transactions match these filters.'
+                                : type == null
                                 ? 'Tap Add to record your first one.'
                                 : 'You have no ${type.label.toLowerCase()} '
                                       'transactions.',
@@ -70,7 +92,7 @@ class TransactionsScreen extends StatelessWidget {
                         )
                       : TransactionHistory(
                           // Starts at the top again after a filter change.
-                          key: ValueKey(type),
+                          key: ValueKey((type, memberId)),
                           entries: list.entries,
                           hasFab: true,
                         ),

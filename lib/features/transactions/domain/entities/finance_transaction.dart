@@ -1,11 +1,15 @@
 import 'package:equatable/equatable.dart';
 import 'package:finanace_tracker/core/utils/calendar_date.dart';
 import 'package:finanace_tracker/core/utils/coded_enum.dart';
+import 'package:finanace_tracker/features/family/domain/entities/family_member.dart';
 
 enum TransactionType implements CodedEnum {
   income('income'),
   expense('expense'),
-  transfer('transfer');
+  transfer('transfer'),
+
+  /// Money that was borrowed or paid back. Neither income nor an expense.
+  debt('debt');
 
   TransactionType(this.code);
 
@@ -13,7 +17,8 @@ enum TransactionType implements CodedEnum {
   final String code;
 }
 
-/// Which side of a transfer a transaction is.
+/// Which side of a transfer a transaction is. For borrowed money, whether it
+/// came in or was paid back.
 enum TransferDirection implements CodedEnum {
   outgoing('out'),
   incoming('in');
@@ -34,8 +39,12 @@ class TransactionDraft extends Equatable {
     required this.description,
     required this.date,
     this.incomeSourceId,
+    this.memberId,
     this.notes,
-  }) : assert(type != TransactionType.transfer, 'Use TransferDraft');
+  }) : assert(
+         type == TransactionType.income || type == TransactionType.expense,
+         'Transfers and debts are saved in their own way',
+       );
 
   final TransactionType type;
   final String accountId;
@@ -50,6 +59,9 @@ class TransactionDraft extends Equatable {
 
   /// Only for income.
   final String? incomeSourceId;
+
+  /// The family member that this belongs to; `null` for the user.
+  final String? memberId;
   final String? notes;
 
   @override
@@ -61,6 +73,7 @@ class TransactionDraft extends Equatable {
     description,
     date,
     incomeSourceId,
+    memberId,
     notes,
   ];
 }
@@ -108,6 +121,8 @@ class FinanceTransaction extends Equatable {
     required this.transferDirection,
     required this.incomeSourceId,
     required this.scheduleOccurrenceId,
+    required this.memberId,
+    required this.debtId,
     required this.notes,
     required this.createdAt,
     required this.updatedAt,
@@ -116,7 +131,7 @@ class FinanceTransaction extends Equatable {
   final String id;
   final String accountId;
 
-  /// `null` only for transfers.
+  /// `null` only for transfers and debts.
   final String? categoryId;
   final TransactionType type;
 
@@ -132,6 +147,12 @@ class FinanceTransaction extends Equatable {
 
   /// Set when this came from confirming a scheduled payment.
   final String? scheduleOccurrenceId;
+
+  /// The family member that this belongs to; `null` for the user.
+  final String? memberId;
+
+  /// Set when this is borrowed money or a payment for it.
+  final String? debtId;
   final String? notes;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -156,6 +177,8 @@ class FinanceTransaction extends Equatable {
     transferDirection,
     incomeSourceId,
     scheduleOccurrenceId,
+    memberId,
+    debtId,
     notes,
     createdAt,
     updatedAt,
@@ -175,6 +198,7 @@ class TransactionEntry extends Equatable {
     this.toAccountId,
     this.toAccountName,
     this.incomeSourceName,
+    this.memberName,
   });
 
   final FinanceTransaction transaction;
@@ -189,6 +213,9 @@ class TransactionEntry extends Equatable {
   final String? toAccountName;
   final String? incomeSourceName;
 
+  /// `null` when it belongs to the user.
+  final String? memberName;
+
   @override
   List<Object?> get props => [
     transaction,
@@ -200,6 +227,7 @@ class TransactionEntry extends Equatable {
     toAccountId,
     toAccountName,
     incomeSourceName,
+    memberName,
   ];
 }
 
@@ -222,6 +250,7 @@ class TransactionFilter extends Equatable {
     this.accountId,
     this.categoryId,
     this.incomeSourceId,
+    this.memberId,
     this.type,
     this.from,
     this.to,
@@ -231,6 +260,9 @@ class TransactionFilter extends Equatable {
   final String? accountId;
   final String? categoryId;
   final String? incomeSourceId;
+
+  /// A family member, or [selfMemberId] for what belongs to the user.
+  final String? memberId;
   final TransactionType? type;
 
   /// First day, included.
@@ -239,7 +271,7 @@ class TransactionFilter extends Equatable {
   /// Last day, included.
   final CalendarDate? to;
 
-  /// Looks in the description, notes, category and account names.
+  /// Looks in the description, notes, category, account and member names.
   final String? searchText;
 
   @override
@@ -247,6 +279,7 @@ class TransactionFilter extends Equatable {
     accountId,
     categoryId,
     incomeSourceId,
+    memberId,
     type,
     from,
     to,
@@ -254,7 +287,7 @@ class TransactionFilter extends Equatable {
   ];
 }
 
-/// Income and expenses over a period, without transfers.
+/// Income and expenses over a period, without transfers and debts.
 class TransactionTotals extends Equatable {
   const TransactionTotals({
     required this.incomeMinor,

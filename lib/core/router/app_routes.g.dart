@@ -61,6 +61,15 @@ List<RouteBase> get $appRoutes => [
   $goalDetailsRoute,
   $editGoalRoute,
   $addContributionRoute,
+  $debtsRoute,
+  $addDebtRoute,
+  $debtDetailsRoute,
+  $editDebtRoute,
+  $addDebtPaymentRoute,
+  $familyRoute,
+  $addMemberRoute,
+  $memberDetailsRoute,
+  $editMemberRoute,
   $notificationsRoute,
   $searchRoute,
   $reportsRoute,
@@ -1677,6 +1686,261 @@ mixin $AddContributionRoute on GoRouteData {
   String get location => GoRouteData.$location(
     '/goals/${Uri.encodeComponent(_self.id)}/add-money',
   );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $debtsRoute => GoRouteData.$route(
+  path: '/debts',
+  hasOverriddenOnExit: false,
+  factory: $DebtsRoute._fromState,
+);
+
+mixin $DebtsRoute on GoRouteData {
+  static DebtsRoute _fromState(GoRouterState state) => const DebtsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/debts');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $addDebtRoute => GoRouteData.$route(
+  path: '/debts/new',
+  hasOverriddenOnExit: false,
+  factory: $AddDebtRoute._fromState,
+);
+
+mixin $AddDebtRoute on GoRouteData {
+  static AddDebtRoute _fromState(GoRouterState state) => const AddDebtRoute();
+
+  @override
+  String get location => GoRouteData.$location('/debts/new');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $debtDetailsRoute => GoRouteData.$route(
+  path: '/debts/:id',
+  hasOverriddenOnExit: false,
+  factory: $DebtDetailsRoute._fromState,
+);
+
+mixin $DebtDetailsRoute on GoRouteData {
+  static DebtDetailsRoute _fromState(GoRouterState state) =>
+      DebtDetailsRoute(id: state.pathParameters['id']!);
+
+  DebtDetailsRoute get _self => this as DebtDetailsRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/debts/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $editDebtRoute => GoRouteData.$route(
+  path: '/debts/:id/edit',
+  hasOverriddenOnExit: false,
+  factory: $EditDebtRoute._fromState,
+);
+
+mixin $EditDebtRoute on GoRouteData {
+  static EditDebtRoute _fromState(GoRouterState state) =>
+      EditDebtRoute(id: state.pathParameters['id']!);
+
+  EditDebtRoute get _self => this as EditDebtRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/debts/${Uri.encodeComponent(_self.id)}/edit');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $addDebtPaymentRoute => GoRouteData.$route(
+  path: '/debts/:id/pay',
+  hasOverriddenOnExit: false,
+  factory: $AddDebtPaymentRoute._fromState,
+);
+
+mixin $AddDebtPaymentRoute on GoRouteData {
+  static AddDebtPaymentRoute _fromState(GoRouterState state) =>
+      AddDebtPaymentRoute(id: state.pathParameters['id']!);
+
+  AddDebtPaymentRoute get _self => this as AddDebtPaymentRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/debts/${Uri.encodeComponent(_self.id)}/pay');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $familyRoute => GoRouteData.$route(
+  path: '/family',
+  hasOverriddenOnExit: false,
+  factory: $FamilyRoute._fromState,
+);
+
+mixin $FamilyRoute on GoRouteData {
+  static FamilyRoute _fromState(GoRouterState state) => const FamilyRoute();
+
+  @override
+  String get location => GoRouteData.$location('/family');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $addMemberRoute => GoRouteData.$route(
+  path: '/family/new',
+  hasOverriddenOnExit: false,
+  factory: $AddMemberRoute._fromState,
+);
+
+mixin $AddMemberRoute on GoRouteData {
+  static AddMemberRoute _fromState(GoRouterState state) =>
+      const AddMemberRoute();
+
+  @override
+  String get location => GoRouteData.$location('/family/new');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $memberDetailsRoute => GoRouteData.$route(
+  path: '/family/:id',
+  hasOverriddenOnExit: false,
+  factory: $MemberDetailsRoute._fromState,
+);
+
+mixin $MemberDetailsRoute on GoRouteData {
+  static MemberDetailsRoute _fromState(GoRouterState state) =>
+      MemberDetailsRoute(id: state.pathParameters['id']!);
+
+  MemberDetailsRoute get _self => this as MemberDetailsRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/family/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $editMemberRoute => GoRouteData.$route(
+  path: '/family/:id/edit',
+  hasOverriddenOnExit: false,
+  factory: $EditMemberRoute._fromState,
+);
+
+mixin $EditMemberRoute on GoRouteData {
+  static EditMemberRoute _fromState(GoRouterState state) =>
+      EditMemberRoute(id: state.pathParameters['id']!);
+
+  EditMemberRoute get _self => this as EditMemberRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/family/${Uri.encodeComponent(_self.id)}/edit');
 
   @override
   void go(BuildContext context) => context.go(location);

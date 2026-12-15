@@ -276,6 +276,91 @@ void main() {
       expect(await upgraded.query(Tables.budgetAlerts), isEmpty);
     });
 
+    test('version 5 keeps the transactions of version 3', () async {
+      final old = AppDatabase(
+        factory: databaseFactoryFfi,
+        databasePath: file,
+        migrations: DatabaseMigrations(
+          DatabaseMigrations.released.take(3).toList(),
+        ),
+      );
+      const stamps = {'created_at': 'now', 'updated_at': 'now'};
+      await old.transaction((txn) async {
+        await txn.execute('PRAGMA defer_foreign_keys = ON');
+        await insertAccount(txn);
+        await txn.insert(Tables.accounts, {
+          'id': 'a2',
+          'name': 'Cash',
+          'account_type': 'cash',
+          'currency_code': 'INR',
+          ...stamps,
+        });
+        await txn.insert(Tables.recurringSchedules, {
+          'id': 's1',
+          'name': 'Lunch',
+          'schedule_type': 'expense',
+          'schedule_category': 'other',
+          'amount_minor': 100,
+          'account_id': 'a1',
+          'frequency': 'monthly',
+          'start_date': '2026-01-10',
+          ...stamps,
+        });
+        // Linked in both directions.
+        await txn.insert(Tables.scheduledOccurrences, {
+          'id': 'o1',
+          'schedule_id': 's1',
+          'occurrence_key': 's1:1',
+          'scheduled_date': '2026-01-10',
+          'expected_amount_minor': 100,
+          'status': 'paid',
+          'transaction_id': 't1',
+          'confirmed_at': 'now',
+          'actual_amount_minor': 100,
+          'actual_transaction_date': '2026-01-10',
+          ...stamps,
+        });
+        await insertTransaction(txn);
+        await txn.update(Tables.transactions, {'schedule_occurrence_id': 'o1'});
+        for (final (id, account, direction) in [
+          ('t2', 'a1', 'out'),
+          ('t3', 'a2', 'in'),
+        ]) {
+          await txn.insert(Tables.transactions, {
+            'id': id,
+            'account_id': account,
+            'type': 'transfer',
+            'amount_minor': 100,
+            'description': 'Transfer',
+            'transaction_date': '2026-01-10',
+            'transfer_group_id': 'g1',
+            'transfer_direction': direction,
+            ...stamps,
+          });
+        }
+      });
+      final db = await old.connection;
+      final before = await db.query(Tables.transactions, orderBy: 'id');
+      Future<Set<Object?>> indexes(Database db) async => {
+        for (final row in await db.query(
+          'sqlite_master',
+          where:
+              "type = 'index' AND tbl_name = 'transactions' "
+              "AND name NOT LIKE 'sqlite_%'",
+        ))
+          row['name'],
+      };
+      final oldIndexes = await indexes(db);
+      await old.close();
+
+      final upgraded = await open().connection;
+      expect(await upgraded.query(Tables.transactions, orderBy: 'id'), [
+        for (final row in before) {...row, 'member_id': null, 'debt_id': null},
+      ]);
+      expect(await upgraded.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+      expect(await indexes(upgraded), containsAll(oldIndexes));
+    });
+
     test('a failed upgrade leaves the old database as it was', () async {
       final old = open();
       await insertAccount(await old.connection);

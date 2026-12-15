@@ -33,6 +33,12 @@ class TransactionDetailsScreen extends StatelessWidget {
           : transaction.type == TransactionType.transfer
           ? 'The money goes back from ${entry.toAccountName} to '
                 '${entry.accountName}.'
+          : transaction.type == TransactionType.debt
+          ? transaction.signedAmountMinor < 0
+                ? 'This amount becomes pending again, and goes back to '
+                      '${entry.accountName}.'
+                : 'Your account balance will be updated. The borrowed money '
+                      'itself stays on its page.'
           : 'Your account balance will be updated.',
       confirmText: 'Delete',
       isDestructive: true,
@@ -51,85 +57,110 @@ class TransactionDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider<TransactionDetailsCubit>(
+      create: (_) => getIt<TransactionDetailsCubit>(param1: transactionId),
+      child: Builder(builder: _buildPage),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
+    final type = context
+        .watch<TransactionDetailsCubit>()
+        .state
+        ?.getOrNull()
+        ?.entry
+        .transaction
+        .type;
+
     return AppPage(
       title: 'Transaction details',
       actions: [
-        IconButton(
-          tooltip: 'Edit',
-          icon: const Icon(Icons.edit_outlined),
-          onPressed: () =>
-              EditTransactionRoute(id: transactionId).push<void>(context),
-        ),
+        // Borrowed money is edited on its own page.
+        if (type != null && type != TransactionType.debt)
+          IconButton(
+            tooltip: 'Edit',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () =>
+                EditTransactionRoute(id: transactionId).push<void>(context),
+          ),
       ],
-      body: BlocProvider<TransactionDetailsCubit>(
-        create: (_) => getIt<TransactionDetailsCubit>(param1: transactionId),
-        child: LoadView<TransactionDetailsCubit, TransactionDetails>(
-          builder: (context, details) {
-            final (:entry, :transferAccounts) = details;
-            final transaction = entry.transaction;
-            final isTransfer = transaction.type == TransactionType.transfer;
-            return PageList(
-              children: [
-                SummaryCard(
-                  label: transaction.description,
-                  value: context.money(
-                    transaction.amountMinor,
-                    currencyCode: entry.currencyCode,
-                  ),
+      body: LoadView<TransactionDetailsCubit, TransactionDetails>(
+        builder: (context, details) {
+          final (:entry, :transferAccounts) = details;
+          final transaction = entry.transaction;
+          final isTransfer = transaction.type == TransactionType.transfer;
+          return PageList(
+            children: [
+              SummaryCard(
+                label: transaction.description,
+                value: context.money(
+                  transaction.amountMinor,
+                  currencyCode: entry.currencyCode,
                 ),
-                DetailCard(
-                  rows: [
-                    ('Type', transaction.type.label),
-                    if (entry.categoryName case final name?) ('Category', name),
-                    if (entry.incomeSourceName case final name?)
-                      ('Income source', name),
-                    if (entry.toAccountName case final to?) ...[
-                      ('From account', entry.accountName),
-                      ('To account', to),
-                    ] else
-                      ('Account', entry.accountName),
-                    ('Date', context.date(transaction.date.toDateTime())),
-                    if (transaction.scheduleOccurrenceId != null)
-                      ('Source', 'Scheduled payment'),
-                    if (transaction.notes case final note?) ('Note', note),
-                    (
-                      'Added',
-                      context.dateTime(transaction.createdAt.toLocal()),
+              ),
+              DetailCard(
+                rows: [
+                  ('Type', transaction.type.label),
+                  if (entry.categoryName case final name?) ('Category', name),
+                  if (entry.incomeSourceName case final name?)
+                    ('Income source', name),
+                  if (entry.memberName case final name?)
+                    ('Family member', name),
+                  if (entry.toAccountName case final to?) ...[
+                    ('From account', entry.accountName),
+                    ('To account', to),
+                  ] else
+                    ('Account', entry.accountName),
+                  ('Date', context.date(transaction.date.toDateTime())),
+                  if (transaction.scheduleOccurrenceId != null)
+                    ('Source', 'Scheduled payment'),
+                  if (transaction.notes case final note?) ('Note', note),
+                  ('Added', context.dateTime(transaction.createdAt.toLocal())),
+                ],
+              ),
+              if (transferAccounts.isNotEmpty)
+                CardGroup(
+                  title: 'Balances now',
+                  children: [
+                    for (final (:account, :balanceMinor) in transferAccounts)
+                      EntryTile(
+                        icon: account.type.icon,
+                        title: account.name,
+                        value: context.money(
+                          balanceMinor,
+                          currencyCode: account.currencyCode,
+                        ),
+                        valueColor: balanceMinor < 0
+                            ? context.colors.error
+                            : null,
+                        onTap: () =>
+                            AccountDetailsRoute(id: account.id)
+                                .push<void>(context),
+                      ),
+                  ],
+                ),
+              if (transaction.debtId case final debtId?)
+                CardGroup(
+                  children: [
+                    EntryTile(
+                      icon: Icons.handshake_outlined,
+                      title: 'Borrowed money',
+                      subtitle: 'See what is paid and pending',
+                      onTap: () =>
+                          DebtDetailsRoute(id: debtId).push<void>(context),
                     ),
                   ],
                 ),
-                if (transferAccounts.isNotEmpty)
-                  CardGroup(
-                    title: 'Balances now',
-                    children: [
-                      for (final (:account, :balanceMinor) in transferAccounts)
-                        EntryTile(
-                          icon: account.type.icon,
-                          title: account.name,
-                          value: context.money(
-                            balanceMinor,
-                            currencyCode: account.currencyCode,
-                          ),
-                          valueColor: balanceMinor < 0
-                              ? context.colors.error
-                              : null,
-                          onTap: () =>
-                              AccountDetailsRoute(id: account.id)
-                                  .push<void>(context),
-                        ),
-                    ],
-                  ),
-                AppButton(
-                  text: isTransfer ? 'Delete transfer' : 'Delete transaction',
-                  variant: ButtonVariant.outlined,
-                  isFullWidth: true,
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: () => _delete(context, entry),
-                ),
-              ],
-            );
-          },
-        ),
+              AppButton(
+                text: isTransfer ? 'Delete transfer' : 'Delete transaction',
+                variant: ButtonVariant.outlined,
+                isFullWidth: true,
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: () => _delete(context, entry),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
 import 'package:flutter/material.dart';
 
 /// Base screen scaffold providing:
@@ -17,7 +18,6 @@ class AppScaffold extends StatelessWidget {
     this.onRefresh,
     this.useSafeArea = true,
     this.dismissKeyboardOnTap = true,
-    this.backgroundColor,
   });
 
   final Widget body;
@@ -29,7 +29,6 @@ class AppScaffold extends StatelessWidget {
   final Future<void> Function()? onRefresh;
   final bool useSafeArea;
   final bool dismissKeyboardOnTap;
-  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -67,13 +66,12 @@ class AppScaffold extends StatelessWidget {
       );
     }
 
-    return Scaffold(
+    return GlassScaffold(
       appBar: appBar,
       body: content,
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,
       drawer: drawer,
-      backgroundColor: backgroundColor,
     );
   }
 }

@@ -106,6 +106,7 @@ void main() {
       db.settings,
       phone,
       RedactingLogger(Talker()),
+      db.debts,
       now: () => DateTime(2026, 1, 10, 12),
     );
     final account = await db.addAccount();

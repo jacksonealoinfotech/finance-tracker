@@ -1,5 +1,5 @@
+import 'package:finanace_tracker/core/widgets/animations/animated_values.dart';
 import 'package:finanace_tracker/core/responsive/app_insets.dart';
-import 'package:finanace_tracker/core/responsive/app_radius.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/theme/theme_context_extensions.dart';
 import 'package:finanace_tracker/features/categories/presentation/category_style.dart';
@@ -119,13 +119,7 @@ class _Row extends StatelessWidget {
           ),
           Gap.v8,
           // The text above already says the same.
-          ExcludeSemantics(
-            child: LinearProgressIndicator(
-              value: share,
-              minHeight: 6,
-              borderRadius: AppRadius.borderFull,
-            ),
-          ),
+          ExcludeSemantics(child: AnimatedBar(value: share, height: 6)),
         ],
       ),
     );

@@ -80,7 +80,9 @@ class _PinScreenState extends State<PinScreen> {
           : 'Set a PIN',
       body: Center(
         child: SingleChildScrollView(
-          padding: AppInsets.allMd,
+          padding:
+              AppInsets.allMd +
+              EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
           child: _needsCurrentPin
               ? CurrentPin(
                   title: 'Enter your current PIN',

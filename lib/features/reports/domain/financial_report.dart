@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:finanace_tracker/core/utils/calendar_date.dart';
+import 'package:finanace_tracker/features/family/domain/entities/family_member.dart';
 import 'package:finanace_tracker/features/insights/domain/entities/insights_report.dart';
 import 'package:finanace_tracker/features/transactions/domain/entities/finance_transaction.dart';
 
@@ -101,17 +102,38 @@ class FinancialReport {
   ].where((month) => !month.isEmpty).toList();
 
   /// Totals by category, largest first. They add up to the total of [type].
-  List<AmountShare> categories(TransactionType type) {
+  List<AmountShare> categories(TransactionType type) => _shares(
+    type,
+    keyOf: (record) => record.categoryId,
+    labelOf: (record) => (record.categoryName, record.categoryIcon),
+  );
+
+  /// Totals by family member, largest first. They add up to the total of
+  /// [type]. Empty when everything in the report belongs to the user.
+  List<AmountShare> members(TransactionType type) =>
+      records.every((record) => record.memberId == null)
+      ? const []
+      : _shares(
+          type,
+          keyOf: (record) => record.memberId ?? selfMemberId,
+          labelOf: (record) => (record.memberName ?? selfMemberName, 'person'),
+        );
+
+  List<AmountShare> _shares(
+    TransactionType type, {
+    required String Function(DailyRecord record) keyOf,
+    required (String name, String iconKey) Function(DailyRecord record) labelOf,
+  }) {
     final groups = <String, List<DailyRecord>>{};
     for (final record in records) {
       if (record.type != type) continue;
-      groups.putIfAbsent(record.categoryId, () => []).add(record);
+      groups.putIfAbsent(keyOf(record), () => []).add(record);
     }
     return [
       for (final group in groups.values)
         AmountShare(
-          name: group.first.categoryName,
-          iconKey: group.first.categoryIcon,
+          name: labelOf(group.first).$1,
+          iconKey: labelOf(group.first).$2,
           amountMinor: group.fold(0, (sum, item) => sum + item.amountMinor),
           count: group.fold(0, (sum, item) => sum + item.count),
         ),

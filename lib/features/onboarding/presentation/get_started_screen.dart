@@ -1,3 +1,4 @@
+import 'package:finanace_tracker/core/widgets/glass/glass.dart';
 import 'package:finanace_tracker/core/responsive/app_insets.dart';
 import 'package:finanace_tracker/core/responsive/app_spacing.dart';
 import 'package:finanace_tracker/core/router/app_routes.dart';
@@ -11,7 +12,7 @@ class GetStartedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = context.colors.onPrimary;
+    final foreground = context.gradients.onGradient;
 
     Widget point(IconData icon, String text) => Padding(
       padding: AppInsets.vXs,
@@ -30,8 +31,7 @@ class GetStartedScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(gradient: context.gradients.primaryGradient),
+      body: GradientPanel(
         child: SafeArea(
           child: Padding(
             padding: AppInsets.allLg,
